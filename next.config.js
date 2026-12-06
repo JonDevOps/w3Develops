@@ -61,8 +61,8 @@ const nextConfig = {
   // off browser features the site doesn't use. Camera and microphone stay
   // allowed for the site itself.
   async headers() {
-    // Next.js computes these headers at build time. Opt in only for builds
-    // used to validate sign-in, consent, and embeds.
+    // Next.js computes these headers at build time. App Hosting opts in
+    // through apphosting.yaml.
     const enforceCsp = process.env.CSP_ENFORCE === 'true';
     const cspHeader = enforceCsp ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';
     const baseCsp = CONTENT_SECURITY_POLICY_DIRECTIVES.join('; ');
