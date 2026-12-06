@@ -9,8 +9,11 @@ const scope = 'directory:read';
 
 function getIssuer() {
   const issuer = process.env.DEVELOPER_API_TEST_ORIGIN ?? productionIssuer;
-  if (issuer !== productionIssuer && !/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(issuer)) {
-    throw new Error('The development issuer must be a loopback URL.');
+  if (issuer === productionIssuer) return issuer;
+
+  const port = Number(/^http:\/\/127\.0\.0\.1:([1-9]\d{3,4})$/.exec(issuer)?.[1]);
+  if (!(port >= 1024 && port <= 65535)) {
+    throw new Error('The development issuer must be a loopback URL with a valid port.');
   }
   return issuer;
 }

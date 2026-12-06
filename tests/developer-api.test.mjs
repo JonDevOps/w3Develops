@@ -91,6 +91,13 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
     code: 1,
     stderr: /Enter search keywords between 1 and 160 characters/,
   });
+  await assert.rejects(exec(installedCli, ['study-groups'], {
+    env: { ...env, DEVELOPER_API_TEST_ORIGIN: 'http://127.0.0.1:65536' },
+    timeout: 2500,
+  }), {
+    code: 1,
+    stderr: /The development issuer must be a loopback URL with a valid port/,
+  });
 
   const password = 'local-test-password-704';
   const uid = 'developer-api-test';
