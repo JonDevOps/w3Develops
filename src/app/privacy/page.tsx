@@ -169,7 +169,7 @@ export default function PrivacyPage() {
                     If we change how we handle your information, we'll update this page and change the date at the top. For
                     bigger changes, we'll let members know on the site or by email before they take effect. Our code is open source,
                     so you can also see every past version of this page{' '}
-                    <a href="https://github.com/JonDevOps/w3Develops/commits/main/src/app/privacy/page.tsx" className={linkClass}>on GitHub</a>.
+                    <a href="https://github.com/w3develops/w3Develops/commits/main/src/app/privacy/page.tsx" className={linkClass}>on GitHub</a>.
                 </p>
             </LegalSection>
 

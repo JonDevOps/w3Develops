@@ -169,6 +169,10 @@ export default function NewsFeed({ newsItems, initialAnnouncements, latestPosts,
                         <Button asChild variant="outline">
                             <Link href="/news/archive">View Archive</Link>
                         </Button>
+                        {/* Every feed the news page and the roundups read, for feed readers (issue #539) */}
+                        <Button asChild variant="outline">
+                            <a href="/news/sources.opml" type="text/x-opml">Our Sources (OPML)</a>
+                        </Button>
                     </div>
                 </div>
             </div>
