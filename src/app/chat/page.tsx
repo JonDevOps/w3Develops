@@ -35,7 +35,7 @@ export default function ChatPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="aspect-[350/500] w-full">
+                    <div className="aspect-350/500 w-full">
                         <iframe 
                             src="https://discord.com/widget?id=460675192037834752&theme=dark" 
                             width="100%" 

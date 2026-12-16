@@ -20,8 +20,8 @@ const SHOWN = 50;
 function NotificationItem({ entry, now, onToggleRead }: { entry: FeedEntry; now: number | null; onToggleRead: (entry: FeedEntry) => void }) {
     return (
         <div className="flex items-start gap-4 p-4 hover:bg-accent/50">
-            <div className={`mt-4 h-2 w-2 rounded-full flex-shrink-0 ${entry.read ? 'bg-transparent' : 'bg-primary'}`} aria-hidden="true" />
-            <Avatar className="h-9 w-9 flex-shrink-0">
+            <div className={`mt-4 h-2 w-2 rounded-full shrink-0 ${entry.read ? 'bg-transparent' : 'bg-primary'}`} aria-hidden="true" />
+            <Avatar className="h-9 w-9 shrink-0">
                 <AvatarImage src={entry.actorPhoto || undefined} alt="" />
                 <AvatarFallback>{entry.actorName.charAt(0).toUpperCase()}</AvatarFallback>
             </Avatar>
@@ -33,7 +33,7 @@ function NotificationItem({ entry, now, onToggleRead }: { entry: FeedEntry; now:
                 <p className={`font-medium ${entry.read ? 'text-muted-foreground' : 'text-foreground'}`}>
                     {!entry.read && <span className="sr-only">Unread: </span>}{entry.message}
                 </p>
-                {entry.detail && <p className="text-sm text-muted-foreground italic break-words">&quot;{entry.detail}&quot;</p>}
+                {entry.detail && <p className="text-sm text-muted-foreground italic wrap-break-word">&quot;{entry.detail}&quot;</p>}
                 {/* Relative times depend on the clock, so they're filled in by the browser */}
                 <p className="text-sm text-muted-foreground">{now === null ? ' ' : timeAgo(entry.createdAt, now)}</p>
             </Link>

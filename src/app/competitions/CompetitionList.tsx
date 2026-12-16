@@ -35,7 +35,7 @@ function CompetitionCard({ competition, now }: { competition: Competition; now: 
                 </div>
                  <CardDescription className="line-clamp-3 h-[60px]">{competition.description}</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col justify-between flex-grow">
+            <CardContent className="flex flex-col justify-between grow">
                 <div className="space-y-3 text-sm text-muted-foreground">
                    <div className="flex items-center gap-2">
                         <Trophy className="h-4 w-4 text-primary" />

@@ -194,7 +194,7 @@ export default function MeetupDashboardPage({ params, initialMeetup }: { params:
            <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                     <div className="flex items-start gap-3">
-                        <CalendarDays className="w-5 h-5 mt-1 flex-shrink-0 text-primary" />
+                        <CalendarDays className="w-5 h-5 mt-1 shrink-0 text-primary" />
                         <div>
                             <p className="font-semibold text-primary"><ZonedText render={tz => formatDateTime(meetup.dateTime.toDate(), tz)} /></p>
                             {meetup.timezone && meetup.timezone !== viewerTimeZone && (
@@ -202,9 +202,9 @@ export default function MeetupDashboardPage({ params, initialMeetup }: { params:
                             )}
                         </div>
                     </div>
-                    {meetup.locationType !== 'Online' && <div className="flex items-start gap-3"><MapPin className="w-5 h-5 mt-1 flex-shrink-0" /><p>{meetup.locationAddress}</p></div>}
-                    {meetup.locationType !== 'In-Person' && <div className="flex items-start gap-3"><Video className="w-5 h-5 mt-1 flex-shrink-0" /><a href={meetup.virtualLink} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">{meetup.virtualLink}</a></div>}
-                    {creator && <div className="flex items-start gap-3"><User className="w-5 h-5 mt-1 flex-shrink-0" /><p>Hosted by <Link href={`/users/${creator.id}`} className="font-semibold hover:underline">{creator.username}</Link></p></div>}
+                    {meetup.locationType !== 'Online' && <div className="flex items-start gap-3"><MapPin className="w-5 h-5 mt-1 shrink-0" /><p>{meetup.locationAddress}</p></div>}
+                    {meetup.locationType !== 'In-Person' && <div className="flex items-start gap-3"><Video className="w-5 h-5 mt-1 shrink-0" /><a href={meetup.virtualLink} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">{meetup.virtualLink}</a></div>}
+                    {creator && <div className="flex items-start gap-3"><User className="w-5 h-5 mt-1 shrink-0" /><p>Hosted by <Link href={`/users/${creator.id}`} className="font-semibold hover:underline">{creator.username}</Link></p></div>}
                 </div>
                 <div className="flex justify-end items-start"><JoinMeetupButton meetup={meetup} /></div>
            </div>

@@ -12,7 +12,7 @@ export default function AccountPageSkeleton() {
   return (
     <div className="space-y-8 animate-pulse">
       <div className="flex flex-col sm:flex-row items-center gap-6">
-        <div className="rounded-full bg-muted h-24 w-24 flex-shrink-0"></div>
+        <div className="rounded-full bg-muted h-24 w-24 shrink-0"></div>
         <div className="space-y-2 w-full">
           <div className="h-8 bg-muted rounded w-64"></div>
           <div className="h-4 bg-muted rounded w-96"></div>

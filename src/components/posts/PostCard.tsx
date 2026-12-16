@@ -149,7 +149,7 @@ export default function PostCard({ post, onMute, onBlock, children, privateAccou
           )}
         </div>
 
-        <p className="whitespace-pre-wrap break-words"><MentionText text={post.text} /></p>
+        <p className="whitespace-pre-wrap wrap-break-word"><MentionText text={post.text} /></p>
 
         {post.imageUrl && (
           <a href={post.imageUrl} target="_blank" rel="noopener noreferrer" className="block w-fit">

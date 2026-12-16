@@ -72,7 +72,7 @@ function EntryCard({ entry, competitionId, isActive }: { entry: CompetitionEntry
             </Link>
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex-grow flex flex-col justify-between">
+      <CardContent className="grow flex flex-col justify-between">
         <p className="text-sm text-muted-foreground line-clamp-3 h-[60px]">{entry.description}</p>
         <div className="flex items-center justify-between mt-4">
           <p className="text-xs text-muted-foreground">Submitted: {formatTimestamp(entry.submittedAt, true)}</p>
@@ -143,10 +143,10 @@ export default function CompetitionDashboardPage({ params, initialCompetition }:
         </CardHeader>
         <CardContent className="space-y-6">
            <div className="grid md:grid-cols-2 gap-x-6 gap-y-4 text-sm md:text-base">
-                <div className="flex items-start gap-3"><Calendar className="w-5 h-5 mt-1 flex-shrink-0" /><p><span className="font-semibold">Starts:</span> <ZonedText render={tz => formatTimestamp(competition.startDate, true, tz)} /></p></div>
-                <div className="flex items-start gap-3"><Clock className="w-5 h-5 mt-1 flex-shrink-0" /><p><span className="font-semibold">Ends:</span> <ZonedText render={tz => formatTimestamp(competition.endDate, true, tz)} /></p></div>
-                <div className="flex items-start gap-3"><Trophy className="w-5 h-5 mt-1 flex-shrink-0" /><p><span className="font-semibold">Prize:</span> {competition.prize}</p></div>
-                {creator && <div className="flex items-start gap-3"><User className="w-5 h-5 mt-1 flex-shrink-0" /><p><span className="font-semibold">Hosted by:</span> <Link href={`/users/${creator.id}`} className="font-semibold hover:underline">{creator.username}</Link></p></div>}
+                <div className="flex items-start gap-3"><Calendar className="w-5 h-5 mt-1 shrink-0" /><p><span className="font-semibold">Starts:</span> <ZonedText render={tz => formatTimestamp(competition.startDate, true, tz)} /></p></div>
+                <div className="flex items-start gap-3"><Clock className="w-5 h-5 mt-1 shrink-0" /><p><span className="font-semibold">Ends:</span> <ZonedText render={tz => formatTimestamp(competition.endDate, true, tz)} /></p></div>
+                <div className="flex items-start gap-3"><Trophy className="w-5 h-5 mt-1 shrink-0" /><p><span className="font-semibold">Prize:</span> {competition.prize}</p></div>
+                {creator && <div className="flex items-start gap-3"><User className="w-5 h-5 mt-1 shrink-0" /><p><span className="font-semibold">Hosted by:</span> <Link href={`/users/${creator.id}`} className="font-semibold hover:underline">{creator.username}</Link></p></div>}
            </div>
         </CardContent>
       </Card>

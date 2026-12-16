@@ -204,7 +204,7 @@ function SearchResults() {
                                 </div>
                                 <Badge variant="secondary" className="w-fit">{group.topic}</Badge>
                                 </CardHeader>
-                                <CardContent className="space-y-4 flex-grow flex flex-col justify-between">
+                                <CardContent className="space-y-4 grow flex flex-col justify-between">
                                     <p className="text-sm text-muted-foreground h-10 overflow-hidden">{group.description}</p>
                                     <div className="flex flex-col text-sm text-muted-foreground gap-2">
                                         <div><StudyGroupAvailabilityBadge status={studyGroupJoinStatus(group, now)} /></div>
@@ -240,7 +240,7 @@ function SearchResults() {
                                 </div>
                                 <Badge variant="secondary" className="w-fit">{club.topic}</Badge>
                                 </CardHeader>
-                                <CardContent className="space-y-4 flex-grow flex flex-col justify-between">
+                                <CardContent className="space-y-4 grow flex flex-col justify-between">
                                     <p className="text-sm text-muted-foreground h-10 overflow-hidden">{club.description}</p>
                                     <div className="flex flex-col text-sm text-muted-foreground gap-2">
                                         <div className="flex items-center"><Users className="w-4 h-4 mr-2" />{club.memberIds.length} / 25 Members</div>
@@ -273,7 +273,7 @@ function SearchResults() {
                                 </div>
                                 <Badge variant="secondary" className="w-fit">{groupProject.topic}</Badge>
                             </CardHeader>
-                            <CardContent className="space-y-4 flex-grow flex flex-col justify-between">
+                            <CardContent className="space-y-4 grow flex flex-col justify-between">
                                 <p className="text-sm text-muted-foreground h-10 overflow-hidden">{groupProject.description}</p>
                                 <div className="flex flex-col text-sm text-muted-foreground gap-2">
                                     <div className="flex items-center"><Users className="w-4 h-4 mr-2" />{groupProject.memberIds.length} / 25 Members</div>

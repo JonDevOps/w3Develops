@@ -95,7 +95,7 @@ function ArticleCard({ article }: { article: Article }) {
         </div>
         <p className="text-sm text-muted-foreground">{article.summary}</p>
         <Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>{open ? 'Hide article' : 'Read article'}</Button>
-        {open && <div className="max-h-[32rem] overflow-y-auto rounded-md border p-4"><Markdown text={article.body} /></div>}
+        {open && <div className="max-h-128 overflow-y-auto rounded-md border p-4"><Markdown text={article.body} /></div>}
         <Input value={note} onChange={e => setNote(e.target.value)} maxLength={500} placeholder="Note to the writer" aria-label="Note to the writer" />
         <div className="flex gap-2">
           {article.status === 'submitted' && <Button size="sm" onClick={() => decide(true)} disabled={isWorking}>Publish</Button>}

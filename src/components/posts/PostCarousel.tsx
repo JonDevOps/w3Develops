@@ -43,7 +43,7 @@ export default function PostCarousel({ posts }: { posts: PostView[] }) {
       </div>
       <ul
         ref={track}
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:thin]"
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 scrollbar-thin"
         tabIndex={0}
         aria-label="Latest posts"
       >
