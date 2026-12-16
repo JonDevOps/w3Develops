@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { INLINE } from './markdown-inline';
 
 // A small, safe Markdown renderer for member articles: headings (## and ###),
 // paragraphs, bullet and numbered lists, block quotes, fenced code blocks,
@@ -12,7 +13,6 @@ export function headingId(text: string): string {
   return text.toLowerCase().replace(/[`*]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-const INLINE = /(`[^`]+`)|(\*\*(?:\[[^\]]+\]\([^)\s]+\)|[^*])+\*\*)|(\*[^*]+\*)|(\[[^\]]+\]\((?:https:\/\/|\/(?!\/))[^)\s]*\))/g;
 
 function inline(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
