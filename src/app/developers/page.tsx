@@ -70,6 +70,10 @@ export default function DevelopersPage() {
               to find public study groups, projects, and getting-started links.
             </li>
             <li>
+              Hand any agent the <a href="/agents.md" className={linkClass}>agent instructions</a>:
+              what it can do for a member here and what the member does themselves.
+            </li>
+            <li>
               Clients using Agent-to-Agent (A2A) can start with the{' '}
               <a href="/.well-known/agent-card.json" className={linkClass}>A2A Agent Card</a>.
             </li>
