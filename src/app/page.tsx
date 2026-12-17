@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import Image from "next/image";
-import { CheckCircle, Code, Users, BookOpen, ArrowRight, Hammer, Trophy, GitCommit, UsersRound, FileCheck, ShieldCheck, Milestone, SearchCheck } from "lucide-react";
+import { CheckCircle, Code, Users, BookOpen, ArrowRight, Hammer, Trophy, GitCommit, UsersRound, FileCheck, ShieldCheck, Milestone, SearchCheck, Bot } from "lucide-react";
 import placeholderImages from '@/app/lib/placeholder-images.json';
 
 const features = [
@@ -304,6 +304,28 @@ export default function Home() {
                  <Button asChild size="lg">
                     <Link href="/signup">Start Learning For Free</Link>
                 </Button>
+            </div>
+        </section>
+
+        {/* Issue #564: instructions people can hand to their own AI agent */}
+        <section className="w-full pt-8 md:pt-12" aria-labelledby="ai-agents-heading">
+            <div className="container px-4 md:px-6">
+                <Card className="mx-auto max-w-3xl">
+                    <CardContent className="flex flex-col items-center gap-4 p-6 text-center md:flex-row md:text-left">
+                        <Bot className="h-10 w-10 shrink-0 text-primary" aria-hidden="true" />
+                        <div className="space-y-1">
+                            <h2 id="ai-agents-heading" className="text-xl font-bold font-headline">Using an AI agent?</h2>
+                            <p className="text-sm text-muted-foreground">
+                                Give it <code className="break-all rounded bg-muted px-1 py-0.5">https://w3develops.org/agents.md</code>.
+                                It explains what your agent can do for you here, like finding study groups and learning
+                                resources, and what you need to do yourself, like signing up.
+                            </p>
+                        </div>
+                        <Button asChild variant="outline" className="shrink-0">
+                            <a href="/agents.md">Agent instructions</a>
+                        </Button>
+                    </CardContent>
+                </Card>
             </div>
         </section>
 
