@@ -11,4 +11,5 @@ SERVER=$!
 trap 'kill "$SERVER" 2>/dev/null || true' EXIT
 for _ in $(seq 1 90); do curl -sf -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 1; done
 curl -sf -o /dev/null "http://127.0.0.1:$PORT/" || { echo "Server did not start"; cat "$LOG"; exit 1; }
-bash "$ZAP_RUNNER" -cmd -autorun "$ZAP_PLAN"
+# ZAP's own proxy defaults to 8080, which the Firestore emulator uses.
+bash "$ZAP_RUNNER" -cmd -port 8095 -autorun "$ZAP_PLAN"
