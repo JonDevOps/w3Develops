@@ -29,3 +29,6 @@ Thumbs.db
 node_modules
 node_modules/
 node_modules/
+
+# Security scan reports (npm run test:fuzz, security:dynamic)
+/reports/

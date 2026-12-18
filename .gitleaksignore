@@ -1,0 +1,12 @@
+# Historical Gitleaks findings, triaged for issue #568. Each was checked by
+# hand; none is a live credential. Values in the current code that are public
+# by design are allowlisted in .gitleaks.toml. See docs/SECURITY_TESTING.md.
+
+# Expired Cloud Workstations token (expired 2025-11-03) in a debug log committed in 2025; firebase-debug.log is now gitignored
+67707319d5b3bfc046d744bdf61859448db614cf:firebase-debug.log:jwt:13
+2056ff8f05a542d67e2ec82cad601a4173226b4a:firebase-debug.log:jwt:13
+9fe71789fe89a58b2cd3be8e9f9f6cdec2136780:firebase-debug.log:jwt:13
+
+# phpseclib library source (2019 marketplace code): a PEM header inside a parser, not a key
+b0db78f4c04c4e431e24215ef25bbd258ffb8b7a:marketplace/oc-includes/phpseclib/Crypt/Common/PKCS8.php:private-key:568
+12081d9770aa816a0cb24b699cbb0ba033730f95:marketplace/oc-includes/phpseclib/Crypt/Common/PKCS8.php:private-key:568

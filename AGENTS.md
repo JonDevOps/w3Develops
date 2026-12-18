@@ -37,6 +37,15 @@ firebase emulators:start --only firestore
 npm run test:rules   # the rules tests in tests/rules, in a throwaway emulator
 ```
 
+Security and fuzz tests (fast-check, Semgrep, Gitleaks, Schemathesis, ZAP)
+run in the Security workflow; [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md)
+explains them, the baseline and how to run them locally:
+
+```bash
+npm run test:security                # property tests, about a second
+npm run build && npm run test:fuzz   # HTTP fuzz against a local build, in the emulators
+```
+
 To click through signed-in pages without touching live data, run the auth and
 Firestore emulators and start the site with `NEXT_PUBLIC_USE_EMULATORS=1 npx
 next dev` (see `src/firebase/initialize-app.ts` for the port settings).
