@@ -102,7 +102,7 @@ export default function ContributeIntroPage() {
                                 If you've found a security issue, please follow our responsible disclosure policy to report it.
                             </p>
                         </div>
-                        <Button asChild size="lg" className="bg-[#f1be32] text-black hover:bg-yellow-400 font-bold gap-2 flex-shrink-0">
+                        <Button asChild size="lg" className="bg-[#f1be32] text-black hover:bg-yellow-400 font-bold gap-2 shrink-0">
                            <Link href="/contribute/security">View Disclosure Policy <ArrowRight className="h-5 w-5" /></Link>
                         </Button>
                     </div>

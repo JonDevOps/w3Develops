@@ -151,7 +151,7 @@ function ReplyItem({ post, reply }: { post: MemberPost; reply: PostReply }) {
           {reply.status === 'hidden' && <span className="text-xs text-muted-foreground">· hidden, only you and moderators see it</span>}
         </div>
         {draft === null ? (
-          <p className="whitespace-pre-wrap break-words text-sm"><MentionText text={reply.text} /></p>
+          <p className="whitespace-pre-wrap wrap-break-word text-sm"><MentionText text={reply.text} /></p>
         ) : (
           <form className="mt-1 space-y-2" onSubmit={e => { e.preventDefault(); saveEdit(); }}>
             <Textarea value={draft} onChange={e => setDraft(e.target.value)} maxLength={MAX_REPLY_LENGTH} rows={2} aria-label="Edit your reply" autoFocus />

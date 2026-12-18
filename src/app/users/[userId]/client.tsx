@@ -37,7 +37,7 @@ function ProfilePageSkeleton() {
     <div className="space-y-8 animate-pulse">
       <Card>
         <CardContent className="p-6 flex flex-col md:flex-row items-center gap-6">
-          <div className="rounded-full bg-muted h-32 w-32 flex-shrink-0"></div>
+          <div className="rounded-full bg-muted h-32 w-32 shrink-0"></div>
           <div className="flex-1 space-y-3 text-center md:text-left w-full">
             <div className="h-8 bg-muted rounded w-48 mx-auto md:mx-0"></div>
             <div className="h-4 bg-muted rounded w-32 mx-auto md:mx-0"></div>
@@ -294,7 +294,7 @@ export default function UserProfilePage({ userId, initialProfile }: { userId: st
     <div className="space-y-8 p-4 md:p-10">
       <Card>
         <CardContent className="p-6 flex flex-col md:flex-row items-center gap-6">
-          <Avatar className="h-32 w-32 border-4 border-primary flex-shrink-0">
+          <Avatar className="h-32 w-32 border-4 border-primary shrink-0">
             <AvatarImage src={userProfile.profilePictureUrl || ''} alt={userProfile.username} />
             <AvatarFallback className="text-5xl">{userProfile.username?.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>

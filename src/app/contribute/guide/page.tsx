@@ -204,15 +204,15 @@ export default function ContributorGuidePage() {
                             <p className="text-sm">You don't have to write code to help us grow:</p>
                             <ul className="space-y-3">
                                 <li className="flex items-start gap-3">
-                                    <BookOpen className="h-5 w-5 text-primary flex-shrink-0" />
+                                    <BookOpen className="h-5 w-5 text-primary shrink-0" />
                                     <span className="text-sm"><strong className="text-white">Documentation:</strong> Improve tutorials or clear up confusing docs.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Lightbulb className="h-5 w-5 text-primary flex-shrink-0" />
+                                    <Lightbulb className="h-5 w-5 text-primary shrink-0" />
                                     <span className="text-sm"><strong className="text-white">Issue Triaging:</strong> Help verify bugs or label incoming requests.</span>
                                 </li>
                                 <li className="flex items-start gap-3">
-                                    <Users className="h-5 w-5 text-primary flex-shrink-0" />
+                                    <Users className="h-5 w-5 text-primary shrink-0" />
                                     <span className="text-sm"><strong className="text-white">Community:</strong> Answer questions in our Discord and help new members.</span>
                                 </li>
                             </ul>

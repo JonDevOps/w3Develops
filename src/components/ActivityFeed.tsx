@@ -35,7 +35,7 @@ const ICONS: Record<FeedEntry['type'], React.ReactNode> = {
 function ActivityItem({ entry, now }: { entry: FeedEntry; now: number | null }) {
     return (
         <Link href={entry.link || '#'} className="flex items-start gap-3 p-3 hover:bg-accent/50 rounded-lg">
-            <div className="relative flex-shrink-0">
+            <div className="relative shrink-0">
                 <Avatar className="h-9 w-9">
                     <AvatarImage src={entry.actorPhoto || undefined} alt="" />
                     <AvatarFallback>{entry.actorName.charAt(0).toUpperCase()}</AvatarFallback>
@@ -45,7 +45,7 @@ function ActivityItem({ entry, now }: { entry: FeedEntry; now: number | null }) 
             <div className="flex-1 min-w-0">
                 <p className="text-sm">{entry.message}</p>
                 {entry.detail && (
-                    <blockquote className="mt-1 border-l-2 pl-3 text-sm text-muted-foreground italic break-words">
+                    <blockquote className="mt-1 border-l-2 pl-3 text-sm text-muted-foreground italic wrap-break-word">
                         &quot;{entry.detail}&quot;
                     </blockquote>
                 )}
