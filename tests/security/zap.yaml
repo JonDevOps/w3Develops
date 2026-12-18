@@ -1,0 +1,35 @@
+# Passive OWASP ZAP scan of the local production build (next start inside the
+# Firebase emulators, so server-side reads stay local). Sends no attacks and never
+# contacts production. Run by .github/workflows/zap.yml via tests/security/run-zap.sh.
+env:
+  contexts:
+    - name: local-next
+      urls: ["http://127.0.0.1:3299"]
+      includePaths: ['http://127\.0\.0\.1:3299/.*']
+  parameters:
+    failOnError: true
+    failOnWarning: true
+    progressToStdout: false
+jobs:
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+  - type: requestor
+    requests:
+      - { url: "http://127.0.0.1:3299/", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:3299/docs", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:3299/news", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:3299/tor", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:3299/learn", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:3299/meetups", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:3299/robots.txt", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:3299/.well-known/security.txt", method: GET, responseCode: 200 }
+      - { url: "http://127.0.0.1:3299/.well-known/zap-unknown", method: GET, responseCode: 404 }
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /tmp
+      reportFile: w3d-zap-raw
