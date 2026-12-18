@@ -41,6 +41,9 @@ jobs:
           java-version: '21'
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+        env:
+          # Same as production (apphosting.yaml): build the enforced CSP, not report-only.
+          CSP_ENFORCE: 'true'
       - name: Install pinned ZAP 2.17.1
         run: |
           curl -fsSL --max-time 120 https://github.com/zaproxy/zaproxy/releases/download/v2.17.1/ZAP_2.17.1_Crossplatform.zip -o "$RUNNER_TEMP/zap.zip"
