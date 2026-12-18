@@ -1468,7 +1468,10 @@ service cloud.firestore {
 
     match /feedback/{feedbackId} {
       allow read: if false;
-      allow write: if request.auth != null
+      // Sent once from /feedback and never changed; "write" here would let
+      // any member overwrite someone else's feedback
+      allow update, delete: if false;
+      allow create: if request.auth != null
                     && request.resource.data.userId == request.auth.uid
                     && request.resource.data.feedback is string
                     && request.resource.data.feedback.size() > 0
