@@ -1,2 +1,0 @@
-# ZAP baseline rule overrides (issue #568), tab separated: <rule id>	<IGNORE|WARN|FAIL>	<name and reason>
-# Add a line only after triaging an alert; docs/SECURITY_TESTING.md explains how.

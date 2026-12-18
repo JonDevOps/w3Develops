@@ -4,7 +4,6 @@
 //
 //   node scripts/security/gate.mjs semgrep reports/semgrep.json
 //   node scripts/security/gate.mjs npm-audit reports/npm-audit.json [more.json]
-//   node scripts/security/gate.mjs zap reports/zap.json
 import { existsSync, readFileSync } from 'node:fs';
 
 const [tool, ...files] = process.argv.slice(2);
@@ -26,12 +25,6 @@ for (const file of files) {
     if (report.error) blocking.push(`${file}: npm audit failed (${report.error.code ?? 'error'})`);
     for (const [name, v] of Object.entries(report.vulnerabilities ?? {})) {
       if (v.severity === 'high' || v.severity === 'critical') blocking.push(`${name} (${v.severity}) in ${file}`);
-    }
-  } else if (tool === 'zap') {
-    for (const site of report.site ?? []) {
-      for (const alert of site.alerts ?? []) {
-        if (alert.riskcode === '3') blocking.push(`${alert.name} (ZAP rule ${alert.pluginid})`);
-      }
     }
   } else {
     console.error(`Unknown tool ${tool}`);

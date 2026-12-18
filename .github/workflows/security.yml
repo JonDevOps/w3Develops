@@ -4,7 +4,8 @@ name: Security
 # each job, the baseline and how to run it locally. Pull requests and pushes
 # to main get bounded runs; the weekly schedule and manual runs go deeper.
 # Every dynamic check runs against a local build backed by the Firebase
-# emulators: nothing here sends traffic to the live site.
+# emulators: nothing here sends traffic to the live site. The passive ZAP
+# scan of the same build is its own workflow, zap.yml.
 on:
   pull_request:
   push:
@@ -146,12 +147,11 @@ jobs:
         run: |
           mkdir -p reports
           npm run test:fuzz 2>&1 | tee reports/fuzz.log
-      - name: Schemathesis and ZAP baseline
+      - name: API schemas (Schemathesis)
         if: success() || failure()
         env:
           SCHEMATHESIS_EXAMPLES: ${{ env.DEPTH == 'deep' && '200' || '25' }}
-          ZAP_SPIDER_MINUTES: ${{ env.DEPTH == 'deep' && '5' || '1' }}
-        run: npm run security:dynamic
+        run: npm run test:api-schemas
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

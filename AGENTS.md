@@ -37,7 +37,7 @@ firebase emulators:start --only firestore
 npm run test:rules   # the rules tests in tests/rules, in a throwaway emulator
 ```
 
-Security and fuzz tests (fast-check, Semgrep, Gitleaks, Schemathesis, ZAP)
+Security and fuzz tests (fast-check, Semgrep, Gitleaks, Schemathesis)
 run in the Security workflow; [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md)
 explains them, the baseline and how to run them locally:
 

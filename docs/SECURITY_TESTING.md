@@ -22,8 +22,13 @@ demand from the Actions tab (deep by default).
 | Validators | fast-check property tests (`tests/security/properties.test.mjs`) | 2,000 cases each | same | any failure |
 | HTTP fuzz | fast-check against a local build (`tests/security/http-fuzz.test.mjs`) | 40 cases per property | 1,000 | any failure not in the baseline |
 | API schemas | [Schemathesis](https://github.com/schemathesis/schemathesis) 4.35.2 on `/openapi.json` and the developer API spec | 25 examples | 200 | any failure |
-| Passive scan | [ZAP](https://www.zaproxy.org/) 2.17.1 baseline (spider plus passive rules, no attacks) | 1-minute spider | 5 minutes | High alerts |
 | Firestore and Storage rules | fast-check in the emulators (`tests/rules/fuzz.test.mjs`) | runs in CI with `npm run test:rules` | same | any failure |
+
+The passive [ZAP](https://www.zaproxy.org/) scan of the same local build is
+its own workflow, [ZAP baseline](../.github/workflows/zap.yml): weekly, on
+demand, and on pull requests that change `next.config.*`, `apphosting.yaml`
+or `tests/security/`. It fails on high-severity alerts, and its plan is
+`tests/security/zap.yaml`.
 
 Each job has a timeout, the workflow cancels superseded runs, the token is
 read-only, actions are pinned to commits, and scanner images are pinned to
@@ -32,8 +37,8 @@ of the jobs uses one.
 
 ## Isolation: nothing touches the live site
 
-- **Local targets only.** The fuzz tests, Schemathesis and ZAP only ever
-  target `127.0.0.1`. `tests/security/oracle.mjs` refuses any other host,
+- **Local targets only.** The fuzz tests and Schemathesis only ever target
+  `127.0.0.1`, as does the ZAP workflow. `tests/security/oracle.mjs` refuses any other host,
   whatever `FUZZ_TARGET` says, and `tests/security/oracle.test.mjs` proves it
   refuses the live site, App Hosting, cloud metadata addresses and look-alike
   hosts. There is no setting for a staging target; add one only with an
@@ -62,7 +67,7 @@ npm run test:security                      # validator properties and gate self-
 npm run build && npm run test:fuzz         # HTTP fuzz against the build, about 20 seconds
 FUZZ_RUNS=1000 npm run test:fuzz           # as deep as the weekly run
 FUZZ_SEED=12345 npm run test:fuzz          # replay a failure with the seed it printed
-npm run security:dynamic                   # Schemathesis and ZAP (Docker)
+npm run test:api-schemas                   # Schemathesis (Docker)
 npm run test:rules                         # rules tests, including the rules fuzz
 gitleaks git --redact --config .gitleaks.toml .   # secrets, if you have Gitleaks
 ```
@@ -76,7 +81,7 @@ another project's emulator holds them, stop it or run with a temporary
 Each job uploads its raw reports as an artifact, kept for 30 days:
 `security-secrets` (SARIF), `security-code` (JSON and SARIF),
 `security-dependencies` (JSON) and `security-dynamic` (fuzz JSON and log,
-Schemathesis JUnit, ZAP JSON, HTML and Markdown). The `security-summary`
+Schemathesis JUnit). The ZAP workflow uploads `zap-baseline-report`. The `security-summary`
 artifact and the run's summary page combine them into one Markdown table
 with each finding's severity, location and suggested fix.
 
@@ -112,9 +117,8 @@ listed in reviewed files, each with its reason:
 - **HTTP fuzz:** `KNOWN_FINDINGS` in `tests/security/oracle.mjs`. The run
   reports how often it hit each one, and the entry comes out when its fix
   lands.
-- **ZAP:** High alerts block. Add a line to `.zap/rules.tsv` (rule id, `IGNORE`
-  or `WARN`, and the reason) only for an alert you have confirmed is a false
-  positive or doesn't apply locally.
+- **ZAP:** high-severity alerts block, in the ZAP workflow (see
+  `tests/security/summarize-zap.mjs`).
 
 ### Proof that the gate can fail
 
