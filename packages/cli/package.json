@@ -6,7 +6,7 @@
   "homepage": "https://w3develops.org/developers",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JonDevOps/w3Develops.git",
+    "url": "git+https://github.com/w3develops/w3Develops.git",
     "directory": "packages/cli"
   },
   "engines": {

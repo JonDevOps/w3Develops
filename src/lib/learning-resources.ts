@@ -15,6 +15,7 @@ export const programmingTheoryResources: LearningResource[] = [
         topic: "Programming Fundamentals",
         description: "Core concepts that are essential for starting your programming journey, regardless of the language or path you choose.",
         links: [
+            { title: "CS50x: Harvard's Introduction to Computer Science", url: "https://cs50.harvard.edu/x/" },
             { title: "W3Schools - Intro to Programming", url: "https://www.w3schools.com/programming/index.php" },
             { title: "LeetCode", url: "https://leetcode.com/" },
             { title: "Advent of Code", url: "https://adventofcode.com/" },
@@ -108,13 +109,67 @@ export const webLearningResources: LearningResource[] = [
             { title: "Next.js Tutorial (W3Schools)", url: "https://www.w3schools.com/nextjs/" }
         ]
     },
-     {
+];
+
+export const cloudPlatformResources: LearningResource[] = [
+    {
+        topic: "Firebase",
+        description: "Google's app platform for authentication, databases, hosting and serverless functions. w3Develops itself runs on Firebase.",
+        links: [
+            { title: "Firebase Learning Pathways", url: "https://firebase.google.com/learn" },
+            { title: "Firebase Documentation", url: "https://firebase.google.com/docs" }
+        ]
+    },
+    {
+        topic: "Cloudflare",
+        description: "Cloudflare's developer platform for Workers, storage, DNS and security at the network edge.",
+        links: [
+            { title: "Cloudflare Learning Paths", url: "https://developers.cloudflare.com/learning-paths/" },
+            { title: "Cloudflare Developer Docs", url: "https://developers.cloudflare.com/" }
+        ]
+    },
+    {
+        topic: "Google Cloud",
+        description: "Google's cloud platform for computing, data, AI and networking.",
+        links: [
+            { title: "Google Cloud Training", url: "https://cloud.google.com/learn/training" },
+            { title: "Google Cloud Documentation", url: "https://cloud.google.com/docs" }
+        ]
+    },
+    {
         topic: "AWS",
         description: "Amazon Web Services (AWS) is the world’s most comprehensive and broadly adopted cloud platform, offering over 200 fully featured services from data centers globally.",
         links: [
+            { title: "AWS Skill Builder (free courses)", url: "https://skillbuilder.aws/" },
+            { title: "AWS Documentation", url: "https://docs.aws.amazon.com/" },
             { title: "W3Schools - AWS Tutorial", url: "https://www.w3schools.com/aws/index.php" },
         ]
     },
+    {
+        topic: "Twilio",
+        description: "APIs for sending text messages, making phone calls, email and user verification from your apps.",
+        links: [
+            { title: "TwilioQuest (learn by playing)", url: "https://www.twilio.com/quest" },
+            { title: "Twilio Documentation", url: "https://www.twilio.com/docs" }
+        ]
+    },
+];
+
+/** Official docs worth keeping open while you build (issue #577) */
+export const bookmarkResources: LearningLink[] = [
+    { title: "Web development: MDN Web Docs", url: "https://developer.mozilla.org/" },
+    { title: "GitHub Docs", url: "https://docs.github.com/" },
+    { title: "npm Docs", url: "https://docs.npmjs.com/" },
+    { title: "Homebrew Docs", url: "https://docs.brew.sh/" },
+    { title: "Python Packaging (PyPI)", url: "https://packaging.python.org/" },
+    { title: "Cloudflare Developer Docs", url: "https://developers.cloudflare.com/" },
+    { title: "Firebase Documentation", url: "https://firebase.google.com/docs" },
+    { title: "Google Cloud Documentation", url: "https://cloud.google.com/docs" },
+    { title: "OpenAPI", url: "https://www.openapis.org/" },
+    { title: "Model Context Protocol (MCP)", url: "https://modelcontextprotocol.io/" },
+    { title: "Agent2Agent Protocol (A2A)", url: "https://a2a-protocol.org/" },
+    { title: "OpenTelemetry", url: "https://opentelemetry.io/" },
+    { title: "Web security: OWASP", url: "https://owasp.org/" },
 ];
 
 export const digitalMarketingResources: LearningResource[] = [
@@ -130,6 +185,15 @@ export const digitalMarketingResources: LearningResource[] = [
 ];
 
 export const mobileLearningResources: LearningResource[] = [
+    {
+        topic: "Android",
+        description: "Google's official courses and documentation for building Android apps with Kotlin and Jetpack Compose.",
+        links: [
+            { title: "Android Basics with Compose (free course)", url: "https://developer.android.com/courses/android-basics-compose/course" },
+            { title: "Android Developer Courses", url: "https://developer.android.com/courses" },
+            { title: "Android Developer Docs", url: "https://developer.android.com/docs" }
+        ]
+    },
     {
         topic: "React Native",
         description: "React Native is a framework for building native apps using React. It enables you to write your code once and run it on both iOS and Android platforms.",

@@ -26,6 +26,7 @@ export const feedsByTopic = {
         'https://www.raspberrypi.com/news/feed/',
         'https://www.servethehome.com/feed/',
         'https://www.tomshardware.com/feeds.xml',
+        'https://www.xda-developers.com/feed/',
     ],
     software: [
         'https://www.infoworld.com/feed/',
@@ -112,7 +113,7 @@ export const feedsByTopic = {
 };
 
 /** Feeds the news page shows that no roundup topic uses */
-const otherFeeds = [
+export const otherFeeds = [
     ...featuredFeeds,
 
     // Official w3Develops Feeds - The "Easy" ones with public RSS
@@ -142,6 +143,7 @@ export const feedNames: Record<string, string> = {
     'https://hackaday.com/blog/feed/': 'Hackaday',
     'https://www.techradar.com/rss': 'TechRadar',
     'https://www.tomshardware.com/feeds.xml': "Tom's Hardware",
+    'https://www.xda-developers.com/feed/': 'XDA Developers',
     'https://www.wired.com/feed/category/security/latest/rss': 'Wired',
     'https://www.wired.com/feed/category/business/latest/rss': 'Wired',
     'https://www.wired.com/feed/tag/ai/latest/rss': 'Wired',

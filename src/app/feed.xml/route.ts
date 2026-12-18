@@ -1,7 +1,7 @@
 import { getPublicList, PUBLIC_ITEM_PAGES, type PublicCollection } from '@/lib/public-items';
 import { SITE_NAME, SITE_URL } from '@/lib/site-pages';
 
-// An RSS feed of what's new on w3Develops: the latest posts, study groups,
+// An RSS feed of what's new on w3Develops: the latest articles, posts, study groups,
 // group projects, book clubs, meetups, competitions and jobs, newest first.
 // Feed readers and sites that follow w3Develops use it; the layout points to
 // it from every page.
@@ -35,8 +35,31 @@ const shorten = (text: string, max = 400) => {
   return clean.length <= max ? clean : `${clean.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
 };
 
+// Community articles from /news/write (issue #543). They live in their own
+// collection, so they need their own query. Only published ones: server reads
+// skip the rules that keep drafts private.
+async function publishedArticles() {
+  const articles = await getPublicList({
+    collection: 'articles', equals: { field: 'status', value: 'published' },
+    orderBy: 'publishedAt', direction: 'desc', limit: PER_KIND,
+  });
+  return (articles ?? []).map(raw => {
+    const article = raw as Record<string, unknown>;
+    const title = typeof article.title === 'string' ? article.title : '';
+    const created = millisOf(article.publishedAt);
+    if (!title || created === null) return null;
+    return {
+      title,
+      category: 'Article',
+      link: `${SITE_URL}/news/articles/${article.id}`,
+      description: typeof article.summary === 'string' ? shorten(article.summary) : '',
+      created,
+    };
+  }).filter(item => item !== null);
+}
+
 export async function GET() {
-  const lists = await Promise.all(KINDS.map(async kind => {
+  const lists = await Promise.all([publishedArticles(), ...KINDS.map(async kind => {
     const items = await getPublicList({ collection: kind.collection, orderBy: 'createdAt', direction: 'desc', limit: PER_KIND });
     return (items ?? []).map(raw => {
       const item = raw as Record<string, unknown>;
@@ -51,7 +74,7 @@ export async function GET() {
         created,
       };
     }).filter(item => item !== null);
-  }));
+  })]);
   const items = lists.flat().sort((a, b) => b.created - a.created).slice(0, MAX_ITEMS);
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -60,7 +83,7 @@ export async function GET() {
     <title>${escape(`What's new on ${SITE_NAME}`)}</title>
     <link>${SITE_URL}</link>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
-    <description>The latest posts, study groups, group projects, book clubs, meetups, competitions and jobs on w3Develops, a free developer community.</description>
+    <description>The latest articles, posts, study groups, group projects, book clubs, meetups, competitions and jobs on w3Develops, a free developer community.</description>
     <language>en</language>
 ${items.map(item => `    <item>
       <title>${escape(`${item.category}: ${item.title}`)}</title>
