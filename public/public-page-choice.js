@@ -3,7 +3,7 @@
   'use strict';
   const host = 'w3develops.org';
   const key = 'public-page-count-v1';
-  const allowed = new Set(["/", "/support", "/faq", "/careers", "/learn", "/about", "/news", "/developers"]);
+  const allowed = new Set(["/", "/support", "/faq", "/careers", "/learn", "/news", "/developers"]);
   const w3 = host === 'w3develops.org';
   const eligible = () => location.protocol === 'https:' &&
     [host, 'www.' + host].includes(location.hostname) &&
