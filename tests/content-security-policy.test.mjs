@@ -26,6 +26,11 @@ test('CSP enforcement is opt-in and preserves the developer access restrictions'
   assert.match(basePolicy, /(?:^|; )default-src 'self'(?:;|$)/);
   assert.match(basePolicy, /(?:^|; )object-src 'none'(?:;|$)/);
   assert.match(basePolicy, /; frame-ancestors 'self'$/);
+  const connections = basePolicy.split('; ').find(rule => rule.startsWith('connect-src ')).split(' ');
+  assert.ok(connections.includes('https://analytics.google.com/g/collect'));
+  assert.ok(!connections.includes('https://analytics.google.com'));
+  assert.ok(!connections.includes('https://*.google.com'));
+  assert.ok(!basePolicy.includes('doubleclick.net'));
   assert.equal(defaultHeaders.access[enforced], "frame-ancestors 'none'");
   assert.equal(defaultHeaders.access['X-Frame-Options'], 'DENY');
   assert.equal(defaultHeaders.access['Cache-Control'], 'private, no-store');

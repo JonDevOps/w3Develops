@@ -30,7 +30,7 @@ const CONTENT_SECURITY_POLICY_DIRECTIVES = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.google.com",
+  "connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://analytics.google.com/g/collect https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.google.com",
   "frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://discord.com https://www.youtube.com https://www.youtube-nocookie.com",
   "media-src 'self' https:",
   "object-src 'none'",
