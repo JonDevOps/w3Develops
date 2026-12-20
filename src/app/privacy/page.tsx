@@ -57,7 +57,7 @@ export default function PrivacyPage() {
                     <li>
                         <strong>Basic technical information.</strong> Like almost every website, our hosting keeps short-lived
                         server logs (such as IP address and browser type) so we can keep the site secure and fix bugs. If you allow
-                        it in the cookie banner, we also use Google Analytics to count visits. See <Link href="/cookies" className={linkClass}>our cookie page</Link> for
+                        it in the cookie banner, we also use Google Analytics to count visits. Optional Cloudflare Web Analytics counts visits on selected public pages only with your permission. It receives page addresses, referrers and browser performance data. Change your choice in Cookie settings in the footer. This browser stores your choice. See <Link href="/cookies" className={linkClass}>our cookie page</Link> for
                         details.
                     </li>
                 </ul>

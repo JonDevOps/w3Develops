@@ -1,4 +1,5 @@
 
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
@@ -129,6 +130,7 @@ export default function RootLayout({
           <ConsentBanner />
           <Toaster />
         </FirebaseClientProvider>
+        <Script src="/public-page-choice.js" strategy="afterInteractive" />
       </body>
     </html>
   );
