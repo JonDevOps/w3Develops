@@ -1,6 +1,6 @@
 // Visitors' privacy choices, kept in their own browser (never on the server).
 //
-// Google Analytics is the site's only optional tracking. It stays off until
+// These preferences control Google Analytics. The public page counter also requires a fresh choice. It stays off until
 // the visitor accepts it in the cookie banner. Browsers that send Global
 // Privacy Control count as a "no" unless the visitor later says yes.
 // Everything else the site stores (sign-in, the App Check bot check, and
