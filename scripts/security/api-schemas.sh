@@ -42,7 +42,8 @@ status=0
 # covers signed-in use.
 run_schemathesis() {
   local name=$1 spec=$2 base=$3; shift 3
-  docker run --rm --network host -v "$REPORTS:/reports" "$SCHEMATHESIS_IMAGE" run "$TARGET$spec" \
+  docker run --rm --network host -v "$REPORTS:/reports" -v "$PWD/tests/security/schemathesis.toml:/config/schemathesis.toml:ro" \
+    "$SCHEMATHESIS_IMAGE" --config-file /config/schemathesis.toml run "$TARGET$spec" \
     --url "$base" --checks all --max-examples "$EXAMPLES" --seed 568 --request-timeout 15 \
     --report junit --report-dir "/reports/schemathesis-$name" "$@" || status=1
 }

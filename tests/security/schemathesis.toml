@@ -1,0 +1,8 @@
+# Schemathesis settings for scripts/security/api-schemas.sh (issue #568).
+# docs/SECURITY_TESTING.md explains each choice.
+
+[phases.coverage]
+# Every method the specs don't declare, except TRACE: Node's fetch library
+# refuses to build a request with it, so Next.js answers 500 before any route
+# code runs (W3-SEC-005). The live site's edge answers TRACE with 405 first.
+unexpected-methods = ["put", "post", "delete", "options", "patch", "query"]
