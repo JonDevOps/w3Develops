@@ -55,7 +55,7 @@ export default function CookiesPage() {
             intro={
                 <p>
                     We use a small amount of browser storage to keep you signed in and keep out bots, and, only if you allow it,
-                    Google Analytics to count visits. That's it. There are no advertising cookies, no social media trackers, and nothing that follows you around the web.
+                    Google Analytics to count visits. Optional Cloudflare Web Analytics counts visits on selected public pages only with your permission. It receives page addresses, referrers and browser performance data. Change your choice in Cookie settings in the footer. This browser stores your choice. There are no advertising cookies, no social media trackers, and nothing that follows you around the web.
                 </p>
             }
         >

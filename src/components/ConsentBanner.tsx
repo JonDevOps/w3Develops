@@ -45,6 +45,9 @@ export default function ConsentBanner() {
   if (!showing) return null;
 
   const choose = (choice: 'granted' | 'denied') => {
+    // Past consent covered Google alone. Enable the extra provider only after a fresh choice.
+    try { localStorage.setItem('public-page-count-v1', choice === 'granted' ? 'allow' : 'deny'); }
+    catch { /* Without storage the optional page counter stays off. */ }
     setAnalyticsChoice(choice, firebaseConfig.measurementId);
     setShowing(pick());
   };
@@ -75,7 +78,7 @@ export default function ConsentBanner() {
     <div role="region" aria-label="Cookie choices" className="fixed bottom-0 inset-x-0 z-[90] p-3 sm:p-4">
       <div className="mx-auto max-w-3xl rounded-lg border bg-background p-4 shadow-lg sm:flex sm:items-center sm:gap-4 space-y-3 sm:space-y-0">
         <p className="text-sm text-muted-foreground flex-1">
-          We use Google Analytics to count visits, which sets cookies. It stays off unless you allow it. Sign-in and our
+          Allow Google Analytics (uses cookies) and Cloudflare Web Analytics (public page counts and performance)? Both are optional. Sign-in and our
           bot check are needed for the site to work. <Link href="/cookies" className="underline">Cookies</Link>
           {' · '}<Link href="/privacy" className="underline">Privacy</Link>
           {showing === 'settings' && (
