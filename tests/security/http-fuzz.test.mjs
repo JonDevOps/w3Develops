@@ -156,6 +156,25 @@ test('API routes and pages refuse malformed input safely', { timeout: 600_000 },
     await send(page + segment + q);
   }), params(RUNS)));
 
+  // Regression tests for W3-SEC-001 (src/proxy.ts): a malformed escape in a
+  // page id is refused with 400, and the pages take only GET and HEAD
+  const pageIds = fc.tuple(fc.string({ maxLength: 6 }).map(encode), fc.constantFrom('%', '%f', '%ff', '%E0%A4%A', '%C0%AF', '%u0041', '%%', '%zz'), fc.string({ maxLength: 6 }).map(encode))
+    .map(([before, bad, after]) => before + bad + after)
+    // A following character can complete an escape (%E0%A4%A + 0 is valid UTF-8)
+    .filter(path => { try { decodeURIComponent(path); return false; } catch { return true; } });
+  await t.test('malformed escapes in page ids get 400', () => fc.assert(fc.asyncProperty(fc.constantFrom(...dynamicPages), pageIds, async (page, id) => {
+    const { response } = await send(page + id);
+    assert.equal(response.status, 400, `${page}${id} answered ${response.status}`);
+  }), params(RUNS)));
+
+  await t.test('pages refuse methods other than GET and HEAD', () => fc.assert(fc.asyncProperty(
+    fc.constantFrom('POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'), fc.constantFrom(...dynamicPages), nasty.map(encode).filter(s => s && s !== '.' && s !== '..'), body,
+    async (method, page, pageId, payload) => {
+      const { response } = await send(page + pageId, { method, body: method === 'OPTIONS' ? undefined : payload });
+      assert.equal(response.status, 405, `${method} ${page} answered ${response.status}`);
+      assert.equal(response.headers.get('allow'), 'GET, HEAD');
+    }), params(RUNS)));
+
   await t.test('unexpected methods', () => fc.assert(fc.asyncProperty(
     fc.constantFrom('PUT', 'PATCH', 'DELETE', 'OPTIONS'),
     fc.constantFrom('/mcp', '/a2a', '/api/client-errors', '/oauth/token', '/api/developer/access', '/api/v1/resources', '/.well-known/search', '/feed.xml', '/api/news'),

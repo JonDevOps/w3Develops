@@ -38,8 +38,10 @@ describe('leak checks', () => {
 });
 
 describe('baseline', () => {
-  test('excuses a 500 only for malformed percent-encoding', () => {
-    assert.equal(knownFinding({ status: 500, pathname: '/feed/%ff' })?.id, 'W3-SEC-001');
+  test('excuses a 500 only for malformed percent-encoding under /oauth', () => {
+    assert.equal(knownFinding({ status: 500, pathname: '/oauth/%ff' })?.id, 'W3-SEC-001');
+    // The pages answer 400 now (src/proxy.ts), so a 500 there is a regression
+    assert.equal(knownFinding({ status: 500, pathname: '/feed/%ff' }), null);
     assert.equal(knownFinding({ status: 500, pathname: '/feed/abc' }), null);
     assert.equal(knownFinding({ status: 500, pathname: '/mcp' }), null);
     assert.equal(knownFinding({ status: 404, pathname: '/feed/%ff' }), null);

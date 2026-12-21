@@ -38,8 +38,10 @@ export const KNOWN_FINDINGS = [
   {
     id: 'W3-SEC-001',
     severity: 'low',
-    summary: 'A dynamic page path with malformed percent-encoding (like /feed/%ff) answers 500 instead of 400',
-    matches: ({ status, pathname }) => status === 500 && !decodes(pathname),
+    // src/proxy.ts answers 400 for the pages; /oauth stays outside the proxy,
+    // which would read every request body into memory first
+    summary: 'An /oauth path with malformed percent-encoding (like /oauth/%ff) answers 500 instead of 400',
+    matches: ({ status, pathname }) => status === 500 && pathname.startsWith('/oauth/') && !decodes(pathname),
   },
 ];
 

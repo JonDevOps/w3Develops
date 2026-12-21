@@ -132,8 +132,8 @@ listed in reviewed files, each with its reason:
   feedback rule (see W3-SEC-002 below) and passes with the fix.
 - Gitleaks with this repository's config exits 1 on a planted fake GitHub
   token or unknown key.
-- To see the fuzz gate fail locally, remove the W3-SEC-001 entry from
-  `KNOWN_FINDINGS` and run `FUZZ_RUNS=300 npm run test:fuzz`.
+- To see the fuzz gate fail locally, delete `src/proxy.ts`, rebuild and run
+  `npm run test:fuzz`: the malformed-escape property fails on the first page.
 
 ## Coverage
 
@@ -143,7 +143,7 @@ listed in reviewed files, each with its reason:
 | OAuth (`/oauth/*`) and the developer API | HTTP fuzz (forged tokens, malformed forms), Schemathesis (unauthenticated requests), `tests/developer-api.test.mjs` (signed-in flow) |
 | Sign-in protected endpoints (`/api/indexnow`, `/api/revalidate/feed`, `/api/developer/access`) | HTTP fuzz with forged and malformed sign-ins |
 | Browser error reports (`/api/client-errors`) | HTTP fuzz |
-| Dynamic pages (feed posts, profiles, groups, docs and others) | HTTP fuzz with hostile ids, raw and encoded |
+| Dynamic pages (feed posts, profiles, groups, docs and others) | HTTP fuzz with hostile ids, raw and encoded, malformed escapes and other methods; `tests/security/proxy-matcher.test.mjs` |
 | Member content shown on the site | Property tests: Markdown links, @mentions, slugs and topics |
 | Firestore and Storage rules | 272 example tests plus the rules fuzz: anonymous writes, unnamed collections, server-only collections, other members' profiles and feedback, email on profiles, uploads |
 | Headers and page responses | ZAP baseline, plus the existing CSP and Onion-Location tests |
@@ -173,8 +173,8 @@ listed in reviewed files, each with its reason:
 
 | Id | Severity | Status | Finding |
 | --- | --- | --- | --- |
-| W3-SEC-001 | Low | Open, in the fuzz baseline | Any dynamic page path with malformed percent-encoding, like `/feed/%ff`, answers 500 instead of 400, also on the live site. Next.js fails to decode the route parameter before page code runs. Nothing leaks, but each one counts as a server error. A fix needs a request filter in front of routing; Next's proxy file is the natural place, but it buffers request bodies up to 10 MB for the paths it matches, so it must be limited to page paths, not `/mcp`, `/a2a` or OAuth. |
+| W3-SEC-001 | Low | Fixed for pages; `/oauth` paths in the fuzz baseline | Any dynamic page path with malformed percent-encoding, like `/feed/%ff`, answered 500 instead of 400, on the live site too: Next.js fails to decode the route parameter before page code runs. `src/proxy.ts` now answers 400 for those pages, and 405 for any method but GET and HEAD. The proxy matches only page paths, because Next.js reads the whole body of every request a proxy matches into memory first; `/oauth/%ff` still answers 500 and stays in `KNOWN_FINDINGS`. Regression tests: the HTTP fuzz (malformed escapes get 400, other methods get 405) and `tests/security/proxy-matcher.test.mjs`, which fails when a new page with an id isn't in the proxy. |
 | W3-SEC-002 | Low | Fixed in this change | Feedback documents used `allow write`, so any signed-in member who knew another member's feedback id could overwrite it. Now feedback can only be created. Regression test: `tests/rules/fuzz.test.mjs`. |
 | W3-SEC-003 | Medium (to confirm) | Open | Pages with `generateStaticParams` and `revalidate` (study groups, meetups, jobs, competitions, book clubs, profiles, news posts and others) cache a rendering for every id requested, including ids that don't exist: about 10 KB per id on disk locally. If App Hosting keeps that cache on the instance's in-memory disk, a stream of made-up ids could fill memory. Confirm how App Hosting stores the cache before choosing a fix (for example, refusing ids that can't exist before rendering, or a bounded cache handler). |
 | W3-SEC-004 | Info | Accepted | Git history from late 2025 holds a `firebase-debug.log` with a Cloud Workstations access token that expired on 2025-11-03. The file is now ignored by git. |
-| W3-SEC-005 | Info | Mitigated at the edge | An HTTP `TRACE` request to a route handler (like `/mcp`, `/a2a`, `/oauth/token` or `/robots.txt`) answers 500 from a local build: Node's fetch library refuses to build a request with that method, so Next.js fails before any route code runs. The live site answers `TRACE` with 405 at the edge, so it never reaches the app. Found by Schemathesis, which `tests/security/schemathesis.toml` now tells to skip `TRACE`; the other undeclared methods are still checked. |
+| W3-SEC-005 | Info | Mitigated at the edge | An HTTP `TRACE` request to a route handler (like `/mcp`, `/a2a`, `/oauth/token` or `/robots.txt`) or to a page behind `src/proxy.ts` answers 500 from a local build: Node's fetch library refuses to build a request with that method, so Next.js fails before any route code runs. The live site answers `TRACE` with 405 at the edge, so it never reaches the app. Found by Schemathesis, which `tests/security/schemathesis.toml` now tells to skip `TRACE`; the other undeclared methods are still checked. |
