@@ -7,9 +7,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 // - Only GET and HEAD reach these pages; other methods get 405. None of them
 //   takes a form or a server action.
 //
-// Only these page paths are matched, because Next.js reads the whole body of
-// every request a proxy matches into memory first. The API routes (/mcp,
-// /a2a, /oauth, /api) cap their bodies themselves and stay out.
+// Only these page paths are matched. Next.js copies the body of every request
+// a proxy matches into memory first, and hands the route only that copy.
+// next.config.js cuts the copy to 1 KB (proxyClientMaxBodySize), so a route
+// that takes a body must never be matched here: it would lose the rest. The
+// API routes (/mcp, /a2a, /oauth, /api) cap their bodies themselves.
 // tests/security/proxy-matcher.test.mjs checks this list against src/app.
 export const config = {
   matcher: [
