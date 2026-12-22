@@ -18,8 +18,10 @@ async function startApp(t, port) {
   for (let attempt = 0; attempt < 40; attempt++) {
     if (app.exitCode !== null || app.signalCode !== null) assert.fail('Next exited before the test could connect');
     try {
+      // The timeout covers the body too, so this response isn't used further
       const response = await fetch(origin + '/news/sources.opml', { signal: AbortSignal.timeout(500) });
-      return { origin, response };
+      await response.body?.cancel();
+      return origin;
     } catch (error) {
       if (attempt === 39) throw error;
       await wait(100);
@@ -28,9 +30,10 @@ async function startApp(t, port) {
 }
 
 test('the OPML lists every news feed, and the Learn page has the new links', { timeout: 30_000 }, async t => {
-  const { origin, response } = await startApp(t, 3223);
+  const origin = await startApp(t, 3223);
 
   // Issue #539: one OPML file with every feed the news page and roundups read
+  const response = await fetch(origin + '/news/sources.opml');
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^text\/x-opml/);
   const opml = await response.text();
