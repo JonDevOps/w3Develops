@@ -19,7 +19,7 @@ demand from the Actions tab (deep by default).
 | Secrets | [Gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1, redacted | new commits only | all history | any finding not in the baseline |
 | Code | [Semgrep CE](https://github.com/semgrep/semgrep) 1.188.0 (JavaScript, TypeScript, React, Next.js and GitHub Actions rules) | whole repo | whole repo | ERROR findings |
 | Dependencies | `npm audit` on both lockfiles, shipped code only | yes | yes | high or critical advisories |
-| Validators | fast-check property tests (`tests/security/properties.test.mjs`) | 2,000 cases each | same | any failure |
+| Validators | fast-check property tests (`tests/security/properties.test.mjs`) | 60 to 2,000 cases each | same | any failure |
 | HTTP fuzz | fast-check against a local build (`tests/security/http-fuzz.test.mjs`) | 40 cases per property | 1,000 | any failure not in the baseline |
 | API schemas | [Schemathesis](https://github.com/schemathesis/schemathesis) 4.35.2 on `/openapi.json` and the developer API spec | 25 examples | 200 | any failure |
 | Firestore and Storage rules | fast-check in the emulators (`tests/rules/fuzz.test.mjs`) | runs in CI with `npm run test:rules` | same | any failure |
@@ -65,7 +65,7 @@ Docker.
 ```bash
 npm run test:security                      # validator properties and gate self-tests, about a second
 npm run build && npm run test:fuzz         # HTTP fuzz against the build, about 20 seconds
-FUZZ_RUNS=1000 npm run test:fuzz           # as deep as the weekly run
+FUZZ_RUNS=1000 npm run test:fuzz           # as deep as the weekly run, about 2 minutes
 FUZZ_SEED=12345 npm run test:fuzz          # replay a failure with the seed it printed
 npm run test:api-schemas                   # Schemathesis (Docker)
 npm run test:rules                         # rules tests, including the rules fuzz
@@ -174,7 +174,7 @@ listed in reviewed files, each with its reason:
 | Id | Severity | Status | Finding |
 | --- | --- | --- | --- |
 | W3-SEC-001 | Low | Open, in the fuzz baseline | Any dynamic page path with malformed percent-encoding, like `/feed/%ff`, answers 500 instead of 400, also on the live site. Next.js fails to decode the route parameter before page code runs. Nothing leaks, but each one counts as a server error. A fix needs a request filter in front of routing; Next's proxy file is the natural place, but it buffers request bodies up to 10 MB for the paths it matches, so it must be limited to page paths, not `/mcp`, `/a2a` or OAuth. |
-| W3-SEC-002 | Low | Fixed in this change | Feedback documents used `allow write`, so any signed-in member who knew another member's feedback id could overwrite it. Now feedback can only be created. Regression test: `tests/rules/fuzz.test.mjs`. |
-| W3-SEC-003 | Medium (to confirm) | Open | Pages with `generateStaticParams` and `revalidate` (study groups, meetups, jobs, competitions, book clubs, profiles, news posts and others) cache a rendering for every id requested, including ids that don't exist: about 10 KB per id on disk locally. If App Hosting keeps that cache on the instance's in-memory disk, a stream of made-up ids could fill memory. Confirm how App Hosting stores the cache before choosing a fix (for example, refusing ids that can't exist before rendering, or a bounded cache handler). |
+| W3-SEC-002 | Low | Fixed in `firestore.rules` | Feedback documents used `allow write`, so any signed-in member who knew another member's feedback id could overwrite it. Now feedback can only be created. Rules deploy separately from the site, so the fix is live only after `firebase deploy --only firestore:rules`. Regression test: `tests/rules/fuzz.test.mjs`. |
+| W3-SEC-003 | Medium (to confirm) | Open | Pages with `generateStaticParams` and `revalidate` (study groups, meetups, jobs, competitions, book clubs, profiles, news posts and others) cache a rendering for every id requested, including ids that don't exist. Measured on a local build, 12 page types do this, at about 38 KB in 6 files per id (`.next/server/route-cache`). If App Hosting keeps that cache on the instance's in-memory disk, a stream of made-up ids could fill memory. Confirm how App Hosting stores the cache before choosing a fix (for example, refusing ids that can't exist before rendering, or a bounded cache handler). |
 | W3-SEC-004 | Info | Accepted | Git history from late 2025 holds a `firebase-debug.log` with a Cloud Workstations access token that expired on 2025-11-03. The file is now ignored by git. |
-| W3-SEC-005 | Info | Mitigated at the edge | An HTTP `TRACE` request to a route handler (like `/mcp`, `/a2a`, `/oauth/token` or `/robots.txt`) answers 500 from a local build: Node's fetch library refuses to build a request with that method, so Next.js fails before any route code runs. The live site answers `TRACE` with 405 at the edge, so it never reaches the app. Found by Schemathesis, which `tests/security/schemathesis.toml` now tells to skip `TRACE`; the other undeclared methods are still checked. |
+| W3-SEC-005 | Info | Mitigated at the edge | An HTTP `TRACE` request to a route handler (like `/mcp`, `/a2a`, `/oauth/token` or `/robots.txt`) answers 500 from a local build: Node's fetch library refuses to build a request with that method, so Next.js fails before any route code runs. The live site answers `TRACE` with 405 at the edge, so it never reaches the app. Found by Schemathesis, which `tests/security/schemathesis.toml` now tells to skip `TRACE`. It skips `QUERY` too: Next.js refuses methods it doesn't know with 400 before any route code runs, which is safe but not the 405 that Schemathesis expects. The other undeclared methods are still checked. |
