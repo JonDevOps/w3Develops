@@ -131,7 +131,7 @@ export default function LearnPage() {
                         {bookmarkResources.map((link) => (
                             <li key={link.url}>
                                 <Link href={link.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-2 rounded-md hover:bg-accent transition-colors">
-                                    <Link2 className="h-4 w-4 flex-shrink-0" />
+                                    <Link2 className="h-4 w-4 shrink-0" />
                                     <span className="font-medium underline-offset-4 hover:underline">{link.title}</span>
                                 </Link>
                             </li>
