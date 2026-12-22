@@ -20,6 +20,11 @@ regexTarget = "line"
 regexes = ['''const KEY = '[0-9A-F]{40}';''']
 
 [[allowlists]]
+description = "Cloudflare Web Analytics site token: public by design, sent to every visitor's browser"
+regexTarget = "line"
+regexes = ['''data-cf-beacon', JSON\.stringify\(\{ token: '[0-9a-f]{32}',''']
+
+[[allowlists]]
 description = "localStorage key names, not credentials"
 regexTarget = "line"
 regexes = ['''_KEY = 'w3-[a-z0-9-]+';''']

@@ -108,9 +108,10 @@ listed in reviewed files, each with its reason:
 
 - **Gitleaks:** `.gitleaks.toml` allowlists values that are public by design
   and still in the code (the Firebase web config, the IndexNow key, the
-  canary signing key id, the Brave verification token, localStorage key
-  names). `.gitleaksignore` lists one-off historical findings by
-  fingerprint. A real leak is never allowlisted: rotate it, then remove it.
+  canary signing key id, the Brave verification token, the Cloudflare Web
+  Analytics site token, localStorage key names). `.gitleaksignore` lists
+  one-off historical findings by fingerprint. A real leak is never
+  allowlisted: rotate it, then remove it.
 - **Semgrep:** ERROR blocks; WARNING and INFO are reported only.
 - **npm audit:** high and critical in shipped dependencies block;
   development-only tools and lower severities are left to Dependabot.

@@ -20,8 +20,10 @@ async function startApp(t, port, discovery) {
   for (let attempt = 0; attempt < 40; attempt++) {
     if (app.exitCode !== null || app.signalCode !== null) assert.fail('Next exited before the test could connect');
     try {
+      // The timeout covers the body too, so this response isn't used further
       const response = await fetch(origin + '/agents.md', { signal: AbortSignal.timeout(500) });
-      return { origin, response };
+      await response.body?.cancel();
+      return origin;
     } catch (error) {
       if (attempt === 39) throw error;
       await wait(100);
@@ -32,7 +34,8 @@ async function startApp(t, port, discovery) {
 // Issue #564: instructions a member can hand to their own AI agent
 test('agents.md is Markdown, its site links work, and the homepage links to it', { timeout: 30_000 }, async t => {
   // Production advertises the developer API (apphosting.yaml)
-  const { origin, response } = await startApp(t, 3227, true);
+  const origin = await startApp(t, 3227, true);
+  const response = await fetch(origin + '/agents.md');
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^text\/markdown/);
   const markdown = await response.text();
@@ -63,7 +66,8 @@ test('agents.md is Markdown, its site links work, and the homepage links to it',
 });
 
 test('agents.md leaves out the developer API while it is switched off', { timeout: 30_000 }, async t => {
-  const { response } = await startApp(t, 3228, false);
+  const origin = await startApp(t, 3228, false);
+  const response = await fetch(origin + '/agents.md');
   assert.equal(response.status, 200);
   const markdown = await response.text();
   assert.doesNotMatch(markdown, /auth\.md/);
