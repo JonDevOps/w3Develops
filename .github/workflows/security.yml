@@ -161,7 +161,9 @@ jobs:
 
   summary:
     name: Summary
-    if: always()
+    # Also after a failed job, but not when a newer push cancelled this run:
+    # there would be nothing to summarize
+    if: ${{ !cancelled() }}
     needs: [secrets, code, dependencies, dynamic]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -177,7 +179,10 @@ jobs:
       - name: Write summary
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: node scripts/security/summarize.mjs reports > reports/summary.md && cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          mkdir -p reports # missing if no job got as far as a report
+          node scripts/security/summarize.mjs reports > reports/summary.md
+          cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: security-summary
