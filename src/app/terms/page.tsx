@@ -85,7 +85,7 @@ export default function TermsPage() {
                 </p>
                 <p>
                     The w3Develops code is{' '}
-                    <a href="https://github.com/JonDevOps/w3Develops" className={linkClass}>open source on GitHub</a> under the BSD 3-Clause license, and
+                    <a href="https://github.com/w3develops/w3Develops" className={linkClass}>open source on GitHub</a> under the BSD 3-Clause license, and
                     contributions are welcome. The w3Develops name and logo are ours, so please don't use them in a way that
                     suggests we endorse something we don't.
                 </p>
@@ -138,7 +138,7 @@ export default function TermsPage() {
                 <p>
                     If we change these terms, we'll update this page and the date at the top, and let members know about
                     bigger changes before they take effect. You can see every past version{' '}
-                    <a href="https://github.com/JonDevOps/w3Develops/commits/main/src/app/terms/page.tsx" className={linkClass}>on GitHub</a>.
+                    <a href="https://github.com/w3develops/w3Develops/commits/main/src/app/terms/page.tsx" className={linkClass}>on GitHub</a>.
                 </p>
             </LegalSection>
 

@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/accordion";
 import { Link2 } from "lucide-react";
 import Link from "next/link";
-import { programmingTheoryResources, webLearningResources, mobileLearningResources, backendLearningResources, databaseResources, cybersecurityResources, aiMachineLearningResources, web3LearningResources, systemsLearningResources, digitalMarketingResources } from "@/lib/learning-resources";
+import { programmingTheoryResources, webLearningResources, mobileLearningResources, backendLearningResources, databaseResources, cloudPlatformResources, cybersecurityResources, aiMachineLearningResources, web3LearningResources, systemsLearningResources, digitalMarketingResources, bookmarkResources } from "@/lib/learning-resources";
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site-pages';
 
@@ -97,6 +97,12 @@ export default function LearnPage() {
                 resources={databaseResources}
             />
 
+            <LearningSection
+                title="Learn Cloud Platforms"
+                description="Official courses and docs for the cloud services developers build and deploy on."
+                resources={cloudPlatformResources}
+            />
+
             <LearningSection 
                 title="Learn Blockchain & Web3"
                 description="Curated resources to help you learn and master essential Web3 skills for the decentralized web."
@@ -114,6 +120,25 @@ export default function LearnPage() {
                 description="Curated resources to help you learn and master essential cybersecurity skills."
                 resources={cybersecurityResources}
             />
+
+            <Card>
+                <CardHeader>
+                    <CardTitle as="h2" className="font-headline text-3xl">Bookmark These</CardTitle>
+                    <CardDescription>Official documentation worth keeping open while you build.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ul className="grid gap-1 sm:grid-cols-2">
+                        {bookmarkResources.map((link) => (
+                            <li key={link.url}>
+                                <Link href={link.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-2 rounded-md hover:bg-accent transition-colors">
+                                    <Link2 className="h-4 w-4 shrink-0" />
+                                    <span className="font-medium underline-offset-4 hover:underline">{link.title}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </CardContent>
+            </Card>
         </div>
     );
 }
