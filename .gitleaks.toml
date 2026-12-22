@@ -1,0 +1,29 @@
+# Gitleaks settings for the security workflow (issue #568).
+# The default rules apply; the allowlists below cover values that are public
+# by design and still live in the code. Each one says why. Historical,
+# one-off findings are in .gitleaksignore instead. See docs/SECURITY_TESTING.md.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Firebase web config: the API key and App Check site key ship to every browser by design; access is enforced by Firestore rules, App Check and key restrictions"
+paths = ['''^src/firebase/config\.ts$''']
+
+[[allowlists]]
+description = "IndexNow key: public by design, served at /<key>.txt for search engines to verify"
+regexTarget = "line"
+regexes = ['''INDEXNOW_KEY = ''']
+
+[[allowlists]]
+description = "Warrant canary signing key id: a public PGP key fingerprint"
+regexTarget = "line"
+regexes = ['''const KEY = '[0-9A-F]{40}';''']
+
+[[allowlists]]
+description = "localStorage key names, not credentials"
+regexTarget = "line"
+regexes = ['''_KEY = 'w3-[a-z0-9-]+';''']
+
+[[allowlists]]
+description = "Brave Rewards site verification token: public by design"
+paths = ['''^\.well-known/brave-rewards-verification\.txt$''', '''^'\.well-known/brave-rewards-verification\.txt$''']

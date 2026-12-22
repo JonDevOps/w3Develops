@@ -1,0 +1,190 @@
+name: Security
+
+# Security and fuzz checks (issue #568); docs/SECURITY_TESTING.md explains
+# each job, the baseline and how to run it locally. Pull requests and pushes
+# to main get bounded runs; the weekly schedule and manual runs go deeper.
+# Every dynamic check runs against a local build backed by the Firebase
+# emulators: nothing here sends traffic to the live site. The passive ZAP
+# scan of the same build is its own workflow, zap.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * 1' # Mondays 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      depth:
+        description: 'quick (as on pull requests) or deep (as weekly)'
+        type: choice
+        options: [deep, quick]
+        default: deep
+
+# Read-only token everywhere; no job needs more
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEPTH: ${{ (github.event_name == 'schedule' || inputs.depth == 'deep') && 'deep' || 'quick' }}
+
+jobs:
+  secrets:
+    name: Secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Pull requests and pushes scan only their new commits; the weekly run
+      # scans all history. Findings are redacted, so reports carry no secrets.
+      - name: Scan
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          mkdir -p reports
+          range=""
+          if [ "$EVENT" = pull_request ]; then range="$PR_BASE..$PR_HEAD"
+          elif [ "$EVENT" = push ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != 0000000000000000000000000000000000000000 ]; then range="$PUSH_BEFORE..$PUSH_AFTER"
+          fi
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --redact --no-banner --config .gitleaks.toml --report-format sarif --report-path reports/gitleaks.sarif \
+            ${range:+--log-opts="$range"} .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: security-secrets
+          path: reports/
+          retention-days: 30
+
+  code:
+    name: Code (Semgrep CE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reports every severity; fails only on ERROR findings
+      - name: Scan
+        run: |
+          mkdir -p reports
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src" -w /src \
+            semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8 \
+            semgrep scan --metrics=off --disable-version-check \
+              --config p/javascript --config p/typescript --config p/react --config p/nextjs --config p/github-actions \
+              --exclude .claude --exclude functions/lib \
+              --json-output reports/semgrep.json --sarif-output reports/semgrep.sarif
+          node scripts/security/gate.mjs semgrep reports/semgrep.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: security-code
+          path: reports/
+          retention-days: 30
+
+  dependencies:
+    name: Dependencies (npm audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Reads the lockfiles against the npm advisory database; installs
+      # nothing. Fails on high or critical advisories in shipped code.
+      - name: Audit
+        run: |
+          mkdir -p reports
+          npm audit --omit=dev --json > reports/npm-audit.json || true
+          (cd functions && npm audit --omit=dev --json > ../reports/npm-audit-functions.json) || true
+          node scripts/security/gate.mjs npm-audit reports/npm-audit.json reports/npm-audit-functions.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: security-dependencies
+          path: reports/
+          retention-days: 30
+
+  dynamic:
+    name: Fuzz and dynamic scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm install -g firebase-tools@15.40.0
+      - run: npm run build
+      - name: Property tests
+        run: npm run test:security
+      - name: HTTP fuzz
+        env:
+          FUZZ_RUNS: ${{ env.DEPTH == 'deep' && '1000' || '40' }}
+          FUZZ_REPORT: reports/fuzz.json
+        run: |
+          mkdir -p reports
+          npm run test:fuzz 2>&1 | tee reports/fuzz.log
+      - name: API schemas (Schemathesis)
+        if: success() || failure()
+        env:
+          SCHEMATHESIS_EXAMPLES: ${{ env.DEPTH == 'deep' && '200' || '25' }}
+        run: npm run test:api-schemas
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: security-dynamic
+          path: reports/
+          retention-days: 30
+
+  summary:
+    name: Summary
+    # Also after a failed job, but not when a newer push cancelled this run:
+    # there would be nothing to summarize
+    if: ${{ !cancelled() }}
+    needs: [secrets, code, dependencies, dynamic]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: security-*
+          path: reports
+          merge-multiple: true
+      - name: Write summary
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          mkdir -p reports # missing if no job got as far as a report
+          node scripts/security/summarize.mjs reports > reports/summary.md
+          cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-summary
+          path: reports/
+          retention-days: 30
