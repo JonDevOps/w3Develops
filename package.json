@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-w3develops-rules \"node --test tests/rules/*.test.mjs\"",
     "test:developer-api": "firebase emulators:exec --only auth,firestore --project studio-5652324508-ae238 \"node --test tests/developer-api.test.mjs\"",
-    "test:security": "node --test tests/security/properties.test.mjs tests/security/oracle.test.mjs tests/security/proxy-matcher.test.mjs",
+    "test:security": "node --test tests/security/properties.test.mjs tests/security/oracle.test.mjs tests/security/proxy-matcher.test.mjs tests/security/isr-cache.test.mjs",
     "test:fuzz": "firebase emulators:exec --only auth,firestore --project studio-5652324508-ae238 \"node --test tests/security/http-fuzz.test.mjs\"",
     "test:api-schemas": "firebase emulators:exec --only auth,firestore --project studio-5652324508-ae238 \"bash scripts/security/api-schemas.sh\""
   },
