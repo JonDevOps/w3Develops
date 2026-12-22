@@ -18,12 +18,12 @@ import ErrorReporter from "@/components/ErrorReporter";
 
 const inter = Inter({ 
   subsets: ["latin"],
-  variable: '--font-sans',
+  variable: '--font-inter',
 });
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  variable: '--font-headline',
+  variable: '--font-space-grotesk',
 });
 
 // Pages set their own title and description from src/lib/site-pages.ts;
@@ -123,7 +123,7 @@ export default function RootLayout({
             <AnnouncementBanner />
             <Header />
             <EmailVerificationBanner />
-            <main className="flex-grow">
+            <main className="grow">
               {children}
             </main>
             <Footer />

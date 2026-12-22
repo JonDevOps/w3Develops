@@ -253,7 +253,7 @@ function ReviewReply({ postId, replyId, reports, onAction }: { postId: string; r
             </Avatar>
             <div className="min-w-0">
               <Link href={`/users/${reply.authorId}`} className="text-sm font-semibold hover:underline">{reply.authorName}</Link>
-              <p className="whitespace-pre-wrap break-words text-sm">{reply.text}</p>
+              <p className="whitespace-pre-wrap wrap-break-word text-sm">{reply.text}</p>
             </div>
           </div>
         ) : (
@@ -309,7 +309,7 @@ function AppealCard({ appeal, onAction }: { appeal: Appeal; onAction: (pending: 
           {appeal.replyId ? APPEALED[appeal.action].replace('post', 'reply') : APPEALED[appeal.action]}.
           <span className="ml-2 text-xs text-muted-foreground"><ZonedText render={tz => formatTimestamp(appeal.createdAt, true, tz)} /></span>
         </p>
-        <blockquote className="border-l-2 pl-3 text-sm whitespace-pre-wrap break-words">{appeal.text}</blockquote>
+        <blockquote className="border-l-2 pl-3 text-sm whitespace-pre-wrap wrap-break-word">{appeal.text}</blockquote>
         <StandingSummary userId={appeal.userId} />
         {appeal.postId && appeal.replyId && <ReviewReply postId={appeal.postId} replyId={appeal.replyId} reports={[]} onAction={onAction} />}
         {appeal.postId && !appeal.replyId && <ReviewPost postId={appeal.postId} reports={[]} onAction={onAction} />}

@@ -24,7 +24,7 @@ function MeetupCardSkeleton() {
             <div className="h-5 w-20 bg-muted rounded-full"></div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4 flex-grow flex flex-col justify-between">
+      <CardContent className="space-y-4 grow flex flex-col justify-between">
           <div>
             <div className="h-4 bg-muted rounded w-full mb-2"></div>
             <div className="h-4 bg-muted rounded w-5/6 mb-4"></div>
@@ -105,7 +105,7 @@ export default function MeetupList({ initial }: { initial: { upcoming: unknown[]
             <p className="text-muted-foreground">Find local and online events to connect with the community.</p>
           </div>
           {user && (
-            <div className="flex gap-2 flex-shrink-0">
+            <div className="flex gap-2 shrink-0">
               <Button asChild>
                   <Link href="/meetups/create">
                     <PlusCircle className="w-4 h-4 mr-2" />
@@ -150,7 +150,7 @@ export default function MeetupList({ initial }: { initial: { upcoming: unknown[]
                         <Badge variant="outline">{meetup.locationType}</Badge>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-4 flex-grow flex flex-col justify-between">
+                  <CardContent className="space-y-4 grow flex flex-col justify-between">
                     <p className="text-sm text-muted-foreground h-10 overflow-hidden">{meetup.description}</p>
                     <div className="flex flex-col text-sm text-muted-foreground gap-2">
                       <div className="flex items-center"><Users className="w-4 h-4 mr-2" /> {meetup.attendeeIds.length} Attendees</div>
@@ -183,7 +183,7 @@ export default function MeetupList({ initial }: { initial: { upcoming: unknown[]
                         <Badge variant="secondary">{meetup.topic}</Badge>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-4 flex-grow flex flex-col justify-between">
+                  <CardContent className="space-y-4 grow flex flex-col justify-between">
                      <p className="text-sm text-muted-foreground h-10 overflow-hidden">{meetup.description}</p>
                      <div className="flex items-center"><CalendarDays className="w-4 h-4 mr-2" /><ZonedText render={tz => formatTimestamp(meetup.dateTime, true, tz)} /></div>
                      <Button asChild variant="secondary" size="sm"><Link href={`/meetups/${meetup.id}`}>View Details</Link></Button>

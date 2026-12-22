@@ -54,7 +54,7 @@ export default function ConsentBanner() {
 
   if (showing === 'tor') {
     return (
-      <div role="dialog" aria-modal="true" aria-labelledby="tor-notice-title" className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/60 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="tor-notice-title" className="fixed inset-0 z-100 flex items-end sm:items-center justify-center bg-black/60 p-4">
         <div className="w-full max-w-lg rounded-lg border bg-background p-5 shadow-lg space-y-3">
           <h2 id="tor-notice-title" className="text-lg font-semibold">You&apos;re visiting w3Develops over Tor</h2>
           <p className="text-sm text-muted-foreground">
@@ -75,7 +75,7 @@ export default function ConsentBanner() {
 
   const current = savedAnalyticsChoice();
   return (
-    <div role="region" aria-label="Cookie choices" className="fixed bottom-0 inset-x-0 z-[90] p-3 sm:p-4">
+    <div role="region" aria-label="Cookie choices" className="fixed bottom-0 inset-x-0 z-90 p-3 sm:p-4">
       <div className="mx-auto max-w-3xl rounded-lg border bg-background p-4 shadow-lg sm:flex sm:items-center sm:gap-4 space-y-3 sm:space-y-0">
         <p className="text-sm text-muted-foreground flex-1">
           Allow Google Analytics (uses cookies) and Cloudflare Web Analytics (public page counts and performance)? Both are optional. Sign-in and our

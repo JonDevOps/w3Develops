@@ -51,7 +51,7 @@ function GroupCard({ kind, group, now }: { kind: GroupKind; group: Group; now: n
         </div>
         <Badge variant="secondary" className="w-fit">{group.topic}</Badge>
       </CardHeader>
-      <CardContent className="space-y-4 flex-grow flex flex-col justify-between">
+      <CardContent className="space-y-4 grow flex flex-col justify-between">
         <div>
           <p className="text-sm text-muted-foreground mb-4 h-10 overflow-hidden">{group.description}</p>
           <div className="flex flex-col text-sm text-muted-foreground gap-2">
@@ -129,7 +129,7 @@ export default function GroupListPage({ kind, initial, initialNow }: {
             <p className="text-muted-foreground">{config.tagline} Meeting times are shown in your timezone.</p>
           </div>
           {user && (
-            <div className="flex gap-2 flex-shrink-0">
+            <div className="flex gap-2 shrink-0">
               <Button onClick={() => setIsModalOpen(true)}>
                 <PlusCircle className="w-4 h-4 mr-2" />
                 Join a {config.label}

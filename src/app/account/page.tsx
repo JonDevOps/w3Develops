@@ -53,7 +53,7 @@ export default function AccountPage() {
     <div className="p-4 md:p-10">
       <div className="space-y-8">
         <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
-          <Avatar className="h-24 w-24 flex-shrink-0">
+          <Avatar className="h-24 w-24 shrink-0">
             <AvatarImage src={userProfile.profilePictureUrl || user.photoURL || ''} alt={userProfile.username || ''} />
             <AvatarFallback className="text-3xl">{userProfile.username?.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>

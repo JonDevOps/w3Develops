@@ -72,7 +72,7 @@ function ProjectList({ userProfile, initial }: { userProfile: UserProfile | null
                             </Link>
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="flex-grow flex flex-col justify-between">
+                    <CardContent className="grow flex flex-col justify-between">
                         <p className="text-muted-foreground text-sm mb-4">{project.description}</p>
                         <div className="space-y-4">
                              <p className="text-xs text-muted-foreground">

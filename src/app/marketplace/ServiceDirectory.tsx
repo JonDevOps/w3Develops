@@ -190,7 +190,7 @@ function ListingCard({ listing, onEdit }: { listing: ServiceListing; onEdit: (li
           </Avatar>
           {listing.ownerName}
         </Link>
-        <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{listing.description}</p>
+        <p className="whitespace-pre-wrap wrap-break-word text-sm text-muted-foreground">{listing.description}</p>
         {listing.skills.length > 0 && (
           <div className="flex flex-wrap gap-1">{listing.skills.map(skill => <Badge key={skill} variant="outline">{skill}</Badge>)}</div>
         )}

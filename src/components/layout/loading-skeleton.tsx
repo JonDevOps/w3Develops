@@ -18,7 +18,7 @@ export function LoadingSkeleton() {
                     </div>
                 </div>
             </header>
-            <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <main className="grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="space-y-8 animate-pulse">
                     <div className="h-10 bg-muted rounded w-1/3"></div>
                     <div className="space-y-4">
