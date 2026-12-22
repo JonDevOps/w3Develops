@@ -38,10 +38,13 @@ describe('leak checks', () => {
 });
 
 describe('baseline', () => {
-  test('excuses a 500 only for malformed percent-encoding', () => {
-    assert.equal(knownFinding({ status: 500, pathname: '/feed/%ff' })?.id, 'W3-SEC-001');
-    assert.equal(knownFinding({ status: 500, pathname: '/feed/abc' }), null);
-    assert.equal(knownFinding({ status: 500, pathname: '/mcp' }), null);
-    assert.equal(knownFinding({ status: 404, pathname: '/feed/%ff' }), null);
+  test('excuses only the responses an entry matches', () => {
+    const entry = { id: 'W3-SEC-000', matches: ({ status, pathname }) => status === 500 && pathname === '/broken' };
+    assert.equal(knownFinding({ status: 500, pathname: '/broken' }, [entry]), entry);
+    assert.equal(knownFinding({ status: 500, pathname: '/feed/abc' }, [entry]), null);
+    assert.equal(knownFinding({ status: 404, pathname: '/broken' }, [entry]), null);
+  });
+  test('no longer excuses malformed addresses, which get 400 (W3-SEC-001)', () => {
+    for (const pathname of ['/feed/%ff', '/oauth/%ff']) assert.equal(knownFinding({ status: 500, pathname }), null);
   });
 });

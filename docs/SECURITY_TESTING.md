@@ -132,8 +132,8 @@ listed in reviewed files, each with its reason:
   feedback rule (see W3-SEC-002 below) and passes with the fix.
 - Gitleaks with this repository's config exits 1 on a planted fake GitHub
   token or unknown key.
-- To see the fuzz gate fail locally, remove the W3-SEC-001 entry from
-  `KNOWN_FINDINGS` and run `FUZZ_RUNS=300 npm run test:fuzz`.
+- To see the fuzz gate fail locally, delete `src/proxy.ts`, rebuild and run
+  `npm run test:fuzz`: the malformed-escape property fails on the first page.
 
 ## Coverage
 
@@ -143,7 +143,7 @@ listed in reviewed files, each with its reason:
 | OAuth (`/oauth/*`) and the developer API | HTTP fuzz (forged tokens, malformed forms), Schemathesis (unauthenticated requests), `tests/developer-api.test.mjs` (signed-in flow) |
 | Sign-in protected endpoints (`/api/indexnow`, `/api/revalidate/feed`, `/api/developer/access`) | HTTP fuzz with forged and malformed sign-ins |
 | Browser error reports (`/api/client-errors`) | HTTP fuzz |
-| Dynamic pages (feed posts, profiles, groups, docs and others) | HTTP fuzz with hostile ids, raw and encoded |
+| Dynamic pages (feed posts, profiles, groups, docs and others) | HTTP fuzz with hostile ids, raw and encoded, malformed escapes and other methods; property tests of the proxy's matcher (`tests/security/proxy-matcher.test.mjs`) |
 | Member content shown on the site | Property tests: Markdown links, @mentions, slugs and topics |
 | Firestore and Storage rules | 272 example tests plus the rules fuzz: anonymous writes, unnamed collections, server-only collections, other members' profiles and feedback, email on profiles, uploads |
 | Headers and page responses | ZAP baseline, plus the existing CSP and Onion-Location tests |
@@ -173,7 +173,7 @@ listed in reviewed files, each with its reason:
 
 | Id | Severity | Status | Finding |
 | --- | --- | --- | --- |
-| W3-SEC-001 | Low | Open, in the fuzz baseline | Any dynamic page path with malformed percent-encoding, like `/feed/%ff`, answers 500 instead of 400, also on the live site. Next.js fails to decode the route parameter before page code runs. Nothing leaks, but each one counts as a server error. A fix needs a request filter in front of routing; Next's proxy file is the natural place, but it buffers request bodies up to 10 MB for the paths it matches, so it must be limited to page paths, not `/mcp`, `/a2a` or OAuth. |
+| W3-SEC-001 | Low | Fixed | Any dynamic path with malformed percent-encoding, like `/feed/%ff` or `/oauth/%ff`, answered 500 instead of 400, on the live site too: Next.js fails to decode the route parameter before page code runs. `src/proxy.ts` now answers 400. It runs only for paths with a `%` that doesn't start a plain ASCII escape, so normal pages never go through it: App Hosting's CDN [doesn't cache pages that a proxy covers](https://firebase.google.com/docs/app-hosting/optimize-cache). Next.js also copies the body of every request a proxy matches into memory first, so `next.config.js` cuts that copy from 10 MB to 1 KB. Regression tests: the HTTP fuzz (malformed escapes get 400) and `tests/security/proxy-matcher.test.mjs`. |
 | W3-SEC-002 | Low | Fixed in `firestore.rules` | Feedback documents used `allow write`, so any signed-in member who knew another member's feedback id could overwrite it. Now feedback can only be created. Rules deploy separately from the site, so the fix is live only after `firebase deploy --only firestore:rules`. Regression test: `tests/rules/fuzz.test.mjs`. |
 | W3-SEC-003 | Medium | Confirmed, open | Pages with `generateStaticParams` and `revalidate` (study groups, meetups, jobs, competitions, book clubs, profiles, news posts and others) cache a rendering for every id requested, including ids that don't exist. On a local build, 12 page types do this, at about 38 KB in 5 or 6 files per id. Next.js never removes the files, and [App Hosting keeps them in the instance's memory](https://firebase.google.com/docs/app-hosting/configure-server-caching) (512 MB by default), so a stream of made-up ids could make an instance run out and restart. Google's documented fix is `experimental.isrFlushToDisk: false` in `next.config.js`, which keeps the cache in memory only, up to 50 MB. Tried on a standalone build: 300 made-up addresses left no files instead of 1,500, and real pages still came from the cache. |
 | W3-SEC-004 | Info | Accepted | Git history from late 2025 holds a `firebase-debug.log` with a Cloud Workstations access token that expired on 2025-11-03. The file is now ignored by git. |

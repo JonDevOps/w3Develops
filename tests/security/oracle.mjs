@@ -32,18 +32,11 @@ export function leaks(text) {
 // The baseline: confirmed findings that are triaged and tracked, so the fuzz
 // gate reports them without failing. Each entry is in
 // docs/SECURITY_TESTING.md under "Known findings". Anything not listed here
-// fails the run. Remove an entry when its fix lands.
-const decodes = path => { try { decodeURIComponent(path); return true; } catch { return false; } };
-export const KNOWN_FINDINGS = [
-  {
-    id: 'W3-SEC-001',
-    severity: 'low',
-    summary: 'A dynamic page path with malformed percent-encoding (like /feed/%ff) answers 500 instead of 400',
-    matches: ({ status, pathname }) => status === 500 && !decodes(pathname),
-  },
-];
+// fails the run. Remove an entry when its fix lands. An entry looks like
+// { id: 'W3-SEC-000', matches: ({ status, pathname }) => boolean }.
+export const KNOWN_FINDINGS = [];
 
 /** The baseline entry a response falls under, or null */
-export function knownFinding(response) {
-  return KNOWN_FINDINGS.find(finding => finding.matches(response)) ?? null;
+export function knownFinding(response, findings = KNOWN_FINDINGS) {
+  return findings.find(finding => finding.matches(response)) ?? null;
 }

@@ -42,6 +42,14 @@ const CONTENT_SECURITY_POLICY_DIRECTIVES = [
 const nextConfig = {
   // Don't announce the framework in every response's X-Powered-By header
   poweredByHeader: false,
+  experimental: {
+    // Next.js copies the body of every request that src/proxy.ts matches into
+    // memory, by default up to 10 MB each. The proxy only matches malformed
+    // and non-ASCII addresses, and nothing there takes a body, so keep next to
+    // nothing: otherwise a few dozen large POSTs at once could use up the
+    // server's memory.
+    proxyClientMaxBodySize: '1kb',
+  },
   images: {
     remotePatterns: [
       {

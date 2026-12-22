@@ -156,6 +156,24 @@ test('API routes and pages refuse malformed input safely', { timeout: 600_000 },
     await send(page + segment + q);
   }), params(RUNS)));
 
+  // Regression test for W3-SEC-001 (src/proxy.ts): a malformed escape
+  // anywhere in the address is refused with 400
+  const malformed = fc.tuple(fc.string({ maxLength: 6 }).map(encode), fc.constantFrom('%', '%f', '%ff', '%E0%A4%A', '%C0%AF', '%u0041', '%%', '%zz'), fc.string({ maxLength: 6 }).map(encode))
+    .map(([before, bad, after]) => before + bad + after)
+    // A following character can complete an escape (%E0%A4%A + 0 is valid UTF-8)
+    .filter(path => { try { decodeURIComponent(path); return false; } catch { return true; } });
+  await t.test('malformed escapes get 400', () => fc.assert(fc.asyncProperty(fc.constantFrom('/', '/api/', '/oauth/', ...dynamicPages), malformed, async (prefix, rest) => {
+    const { response } = await send(prefix + rest);
+    assert.equal(response.status, 400, `${prefix}${rest} answered ${response.status}`);
+  }), params(RUNS)));
+
+  await t.test('pages with other methods', () => fc.assert(fc.asyncProperty(
+    fc.constantFrom('POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'), fc.constantFrom(...dynamicPages), nasty.map(encode), body, contentType,
+    async (method, page, id, payload, type) => {
+      const headers = type === undefined ? {} : { 'content-type': type };
+      await send(page + id, { method, headers, body: method === 'OPTIONS' ? undefined : payload });
+    }), params(RUNS)));
+
   await t.test('unexpected methods', () => fc.assert(fc.asyncProperty(
     fc.constantFrom('PUT', 'PATCH', 'DELETE', 'OPTIONS'),
     fc.constantFrom('/mcp', '/a2a', '/api/client-errors', '/oauth/token', '/api/developer/access', '/api/v1/resources', '/.well-known/search', '/feed.xml', '/api/news'),
