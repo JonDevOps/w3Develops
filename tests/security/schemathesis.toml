@@ -1,8 +1,13 @@
 # Schemathesis settings for scripts/security/api-schemas.sh (issue #568).
 # docs/SECURITY_TESTING.md explains each choice.
 
+# Report every failure in one run. The default stops an operation at its
+# first failure, which hides the rest until that one is fixed.
+continue-on-failure = true
+
 [phases.coverage]
-# Every method the specs don't declare, except TRACE: Node's fetch library
-# refuses to build a request with it, so Next.js answers 500 before any route
-# code runs (W3-SEC-005). The live site's edge answers TRACE with 405 first.
-unexpected-methods = ["put", "post", "delete", "options", "patch", "query"]
+# Schemathesis sends each method the spec doesn't declare and expects 405.
+# This is its default list without TRACE and QUERY. No route here can answer
+# those: Next.js only passes on the methods it knows, and answers 500 to
+# TRACE (W3-SEC-005) and 400 to QUERY before any route code runs.
+unexpected-methods = ["get", "put", "post", "delete", "options", "patch"]

@@ -42,3 +42,14 @@ export async function GET(request: Request) {
     return json({ error: 'temporarily_unavailable' }, 503);
   }
 }
+
+// GET is the only method. Next.js's own 405 leaves out the Allow header that
+// HTTP requires (RFC 9110, section 15.5.6), so the others are refused here.
+const allow = { Allow: 'GET, HEAD, OPTIONS' };
+const notAllowed = () => json({ error: 'method_not_allowed' }, 405, allow);
+export const POST = notAllowed;
+export const PUT = notAllowed;
+export const PATCH = notAllowed;
+export const DELETE = notAllowed;
+// Next.js's own OPTIONS answer would list those four as allowed
+export const OPTIONS = () => new Response(null, { status: 204, headers: allow });
