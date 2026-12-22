@@ -127,6 +127,11 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   assert.equal(challenge.status, 401);
   const metadataUrl = origin + '/.well-known/oauth-protected-resource/api/developer/v1/study-groups';
   assert.ok(challenge.headers.get('WWW-Authenticate')?.includes(`resource_metadata="${metadataUrl}"`));
+  for (const [method, status] of [['POST', 405], ['PUT', 405], ['PATCH', 405], ['DELETE', 405], ['OPTIONS', 204]]) {
+    const refused = await fetch(resourcePath, { method });
+    assert.equal(refused.status, status, method);
+    assert.equal(refused.headers.get('Allow'), 'GET, HEAD, OPTIONS', method);
+  }
   const metadata = await fetch(metadataUrl);
   assert.equal(metadata.status, 200);
   assert.equal((await metadata.json()).resource, resourcePath);
