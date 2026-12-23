@@ -49,6 +49,11 @@ const nextConfig = {
     // nothing: otherwise a few dozen large POSTs at once could use up the
     // server's memory.
     proxyClientMaxBodySize: '1kb',
+    // Next.js also writes every page it caches to files that it never removes,
+    // even for ids that don't exist, and App Hosting keeps files in the
+    // server's memory. Keep this cache in memory only, where Next.js caps it at
+    // 50 MB: otherwise a stream of made-up addresses could use up that memory.
+    isrFlushToDisk: false,
   },
   images: {
     remotePatterns: [
