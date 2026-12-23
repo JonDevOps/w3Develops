@@ -19,6 +19,7 @@ import { LoadingSkeleton } from '@/components/layout/loading-skeleton';
 import NameSearchInput from '@/components/NameSearchInput';
 import TimezoneSelect from '@/components/TimezoneSelect';
 import { MAX_START_DAYS, topics } from '@/lib/constants';
+import { studyGroupsHref, studyTopicById } from '@/lib/study-topics';
 import { Group, UserProfile } from '@/lib/types';
 import { GROUP_KINDS, GroupKind, MAX_MEMBERS, commitmentLabel } from '@/lib/groups';
 import { DAYS_OF_WEEK, browserTimeZone, dateIn, describeSchedule, isValidTimeZone, todayIn, zonedTimeToDate } from '@/lib/timezones';
@@ -30,9 +31,15 @@ const KEEP = 'keep';
 const CUSTOM = 'custom';
 
 /** Creates a group, or edits one when `groupId` is given (creators only) */
-export default function GroupForm({ kind, groupId }: { kind: GroupKind; groupId?: string }) {
+export default function GroupForm({ kind, groupId, topicId }: {
+  kind: GroupKind;
+  groupId?: string;
+  topicId?: string;
+}) {
   const config = GROUP_KINDS[kind];
   const isEditing = !!groupId;
+  const selected = kind === 'studyGroup' && !isEditing ? studyTopicById(topicId) : undefined;
+  const createPath = selected ? studyGroupsHref(selected, 'create') : `${config.path}/create`;
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
@@ -48,7 +55,7 @@ export default function GroupForm({ kind, groupId }: { kind: GroupKind; groupId?
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const [name, setName] = useState('');
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(selected?.name ?? '');
   const [customTopic, setCustomTopic] = useState('');
   const [description, setDescription] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
@@ -68,8 +75,8 @@ export default function GroupForm({ kind, groupId }: { kind: GroupKind; groupId?
   const timezone = chosenTimezone ?? defaultTimezone;
 
   useEffect(() => {
-    if (!isUserLoading && !user) router.push(`/login?redirect=${encodeURIComponent(config.path + '/create')}`);
-  }, [user, isUserLoading, router, config.path]);
+    if (!isUserLoading && !user) router.push(`/login?redirect=${encodeURIComponent(createPath)}`);
+  }, [user, isUserLoading, router, createPath]);
 
   useEffect(() => {
     if (!groupId) return;

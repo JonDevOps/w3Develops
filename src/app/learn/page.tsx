@@ -5,11 +5,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Link2 } from "lucide-react";
+import { ChevronRight, Link2 } from "lucide-react";
 import Link from "next/link";
 import { programmingTheoryResources, webLearningResources, mobileLearningResources, backendLearningResources, databaseResources, cloudPlatformResources, cybersecurityResources, aiMachineLearningResources, web3LearningResources, systemsLearningResources, digitalMarketingResources, bookmarkResources } from "@/lib/learning-resources";
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site-pages';
+import { STUDY_TOPICS, studyGroupsHref } from '@/lib/study-topics';
 
 export const metadata: Metadata = pageMetadata('/learn');
 
@@ -53,13 +54,45 @@ const LearningSection = ({ title, description, resources }: { title: string, des
 export default function LearnPage() {
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-10 space-y-8">
-             {/* The sections share the page equally, so the main heading is for screen readers and search engines */}
-             <h1 className="sr-only">Learn to Code</h1>
-             <LearningSection 
-                title="Programming Theory"
-                description="Start here to learn the fundamental concepts of programming that apply to any language."
-                resources={programmingTheoryResources}
-            />
+            <section aria-labelledby="learn-heading" className="space-y-4">
+                <div className="space-y-2">
+                    <h1 id="learn-heading" className="font-headline text-3xl font-bold">
+                        Learn with a study group
+                    </h1>
+                    <p>
+                        Pick a topic to find a group or{' '}
+                        <a className="underline underline-offset-4" href="#resources">
+                            jump to courses and guides
+                        </a>.
+                    </p>
+                </div>
+                <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+                    {STUDY_TOPICS.map(topic => (
+                        <li key={topic.id}>
+                            <Link
+                                href={studyGroupsHref(topic)}
+                                prefetch={false}
+                                className="group flex items-center gap-4 px-5 py-4 hover:bg-primary/10 focus-visible:outline-2 focus-visible:-outline-offset-2"
+                            >
+                                <span className="grid grow gap-1 sm:grid-cols-[12rem_1fr] sm:items-center">
+                                    <span className="font-semibold group-hover:underline">
+                                        {topic.name}
+                                    </span>
+                                    <span className="text-sm text-foreground/75">{topic.activity}</span>
+                                </span>
+                                <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+            <div id="resources" tabIndex={-1} className="scroll-mt-20">
+                <LearningSection
+                    title="Programming Theory"
+                    description="Start here to learn the fundamental concepts of programming that apply to any language."
+                    resources={programmingTheoryResources}
+                />
+            </div>
 
             <LearningSection 
                 title="Learn Web Development"

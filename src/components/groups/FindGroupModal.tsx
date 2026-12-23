@@ -9,9 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { topics } from '@/lib/constants';
+import { JOIN_WINDOW_MS, topics } from '@/lib/constants';
+import { STUDY_TOPICS, matchesStudyTopic, studyGroupsHref } from '@/lib/study-topics';
 import { useJoinWindowStart, useNow } from '@/lib/hooks/useClientValues';
-import { JOIN_WINDOW_MS } from '@/lib/constants';
 import { Group } from '@/lib/types';
 import { GROUP_KINDS, GroupKind, MAX_MEMBERS, commitmentLabel, isFull, isOpenToJoin, studyGroupJoinStatus } from '@/lib/groups';
 import JoinButton from '@/components/JoinButton';
@@ -21,12 +21,20 @@ const ANY_TOPIC = 'Any topic';
 
 // Lists every group still taking members, filtered by topic in the browser.
 // Filtering here instead of in the query means no extra Firestore indexes.
-export default function FindGroupModal({ kind, isOpen, onClose }: { kind: GroupKind; isOpen: boolean; onClose: () => void }) {
+export default function FindGroupModal({ kind, isOpen, onClose, initialTopic }: {
+  kind: GroupKind;
+  isOpen: boolean;
+  onClose: () => void;
+  initialTopic?: string;
+}) {
   const config = GROUP_KINDS[kind];
   const { user } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
-  const [topic, setTopic] = useState(ANY_TOPIC);
+  const [topic, setTopic] = useState(initialTopic ?? ANY_TOPIC);
+  const selected = kind === 'studyGroup'
+    ? STUDY_TOPICS.find(t => t.name === topic)
+    : undefined;
 
   const windowStart = useJoinWindowStart();
   const now = useNow();
@@ -61,8 +69,9 @@ export default function FindGroupModal({ kind, isOpen, onClose }: { kind: GroupK
   }, [newGroups, upcomingGroups, anytimeGroups, kind, now]);
 
   const matches = useMemo(() => openGroups.filter(g =>
-    (!user || !g.memberIds.includes(user.uid)) && (topic === ANY_TOPIC || g.topic === topic)
-  ), [openGroups, user, topic]);
+    (!user || !g.memberIds.includes(user.uid))
+    && (topic === ANY_TOPIC || (selected ? matchesStudyTopic(g, selected) : g.topic === topic))
+  ), [openGroups, user, topic, selected]);
 
   const handleJoined = (id: string) => {
     onClose();
@@ -107,7 +116,9 @@ export default function FindGroupModal({ kind, isOpen, onClose }: { kind: GroupK
             <div className="text-center py-4 space-y-3">
               <p className="text-muted-foreground">No open {config.plural.toLowerCase()} match right now.</p>
               <Button asChild onClick={onClose}>
-                <Link href={`${config.path}/create`}>Start a New {config.title}</Link>
+                <Link href={selected ? studyGroupsHref(selected, 'create') : `${config.path}/create`}>
+                  Start a New {config.title}
+                </Link>
               </Button>
             </div>
           )}

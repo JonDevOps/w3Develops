@@ -15,7 +15,7 @@ const features = [
   {
     icon: <Users className="h-10 w-10 text-primary" />,
     title: "Study Groups",
-    description: "Find your tribe. Learn and grow with developers who share your interests.",
+    description: "Practice AI, sales, marketing, business, video editing, game development or web development together.",
     link: "/studygroups"
   },
   {
@@ -202,7 +202,9 @@ export default function Home() {
               <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">Collaborate</div>
               <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Connect with Remote Tech Study Groups</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Geography should not be a barrier to learning and collaboration. At w3Develops, you can connect with motivated individuals from around the world through our dedicated remote tech study groups. These groups provide a platform for members to discuss challenges, share knowledge, and work together on assignments. This collaborative environment fosters a deep understanding of complex topics and helps you stay motivated on your learning journey.
+                <Link href="/learn" className="underline underline-offset-4">Pick a first project</Link>{' '}
+                and <Link href="/studygroups" className="underline underline-offset-4">find a study group</Link>{' '}
+                that meets on your schedule. Try a sales call, playtest a game or build a web page together.
               </p>
             </div>
             <div className="mx-auto max-w-5xl">
