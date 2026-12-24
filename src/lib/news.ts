@@ -1,5 +1,5 @@
-import Parser from 'rss-parser';
 import { unstable_cache } from 'next/cache';
+import { readFeeds } from '@/lib/read-feeds';
 import { featuredFeeds, feedNames, rssFeeds } from '@/lib/rss-feeds';
 
 export interface Post {
@@ -18,58 +18,45 @@ const MAX_POST_AGE_DAYS = 3;
 // Some feeds pad titles with line breaks and indentation
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-const parser = new Parser({
-    // The first visitor after each refresh time waits for the slowest feed.
-    // Working feeds answer within about 2 seconds; this cuts off ones that hang.
-    timeout: 6000,
-});
+async function readRecentPosts(): Promise<Post[]> {
+  const cutoff = Date.now() - MAX_POST_AGE_DAYS * 24 * 60 * 60 * 1000;
+
+  const posts = await readFeeds(rssFeeds, (feed, feedUrl) => (feed.items ?? [])
+    .filter(item => {
+      if (!item.isoDate) return false;
+      return new Date(item.isoDate).getTime() > cutoff && item.title && item.link;
+    })
+    .map((item): Post => ({
+      title: tidy(item.title!),
+      link: item.link!,
+      isoDate: item.isoDate!,
+      // Extract a clean source name from the feed title or URL
+      source: feedNames[feedUrl] ?? (tidy(feed.title ?? '') || new URL(feedUrl).hostname.replace(/^www\./, '')),
+      ...(featuredFeeds.includes(feedUrl) && { featured: true }),
+    })), (feedUrl, error) => {
+    const reason = tidy(error instanceof Error ? error.message : String(error));
+    console.warn(`Failed to fetch or parse RSS feed: ${feedUrl} (${reason})`);
+  });
+
+  // Newest first
+  return posts.sort((a, b) => new Date(b.isoDate).getTime() - new Date(a.isoDate).getTime());
+}
+
+// Next can bundle the page and API separately, so the refresh that's running
+// is kept where both find it
+const newsRuntime = globalThis as typeof globalThis & {
+  w3DevelopsNewsRefresh?: Promise<Post[]>;
+};
 
 /**
  * Fetches every RSS feed in rssFeeds and returns the last 3 days of posts,
- * newest first. Feeds that fail are skipped.
+ * newest first. Feeds that fail are skipped. Visitors who arrive while the
+ * feeds are being read share that refresh instead of each starting their own.
  */
-export async function fetchRecentPosts(): Promise<Post[]> {
-  const cutoff = Date.now() - MAX_POST_AGE_DAYS * 24 * 60 * 60 * 1000;
-
-  let allPosts: Post[] = [];
-
-  const feedPromises = rssFeeds.map(async (feedUrl) => {
-    try {
-      const feed = await parser.parseURL(feedUrl);
-      if (feed.items) {
-        const posts = feed.items
-          .filter(item => {
-            if (!item.isoDate) return false;
-            return new Date(item.isoDate).getTime() > cutoff && item.title && item.link;
-          })
-          .map(item => ({
-            title: tidy(item.title!),
-            link: item.link!,
-            isoDate: item.isoDate!,
-            // Extract a clean source name from the feed title or URL
-            source: feedNames[feedUrl] ?? (tidy(feed.title ?? '') || new URL(feedUrl).hostname.replace(/^www\./, '')),
-            ...(featuredFeeds.includes(feedUrl) && { featured: true }),
-          }));
-        return posts;
-      }
-    } catch (error) {
-      console.warn(`Failed to fetch or parse RSS feed: ${feedUrl}`);
-    }
-    return [];
+export function fetchRecentPosts(): Promise<Post[]> {
+  return newsRuntime.w3DevelopsNewsRefresh ??= readRecentPosts().finally(() => {
+    newsRuntime.w3DevelopsNewsRefresh = undefined;
   });
-
-  const results = await Promise.allSettled(feedPromises);
-
-  results.forEach(result => {
-    if (result.status === 'fulfilled' && result.value) {
-      allPosts = allPosts.concat(result.value);
-    }
-  });
-
-  // Sort all collected posts by date, newest first
-  allPosts.sort((a, b) => new Date(b.isoDate).getTime() - new Date(a.isoDate).getTime());
-
-  return allPosts;
 }
 
 // Editions last three hours (four on the night clocks go back), so an entry
