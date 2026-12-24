@@ -1,15 +1,15 @@
 // Server code only: the current news edition's headlines and briefing, for
 // the news pages and their API routes. Editions change at 1am, 4am, 7am,
 // 10am, 1pm, 4pm, 7pm and 10pm Pacific time (see news-schedule.ts).
-import { unstable_cache } from 'next/cache';
-import { getEditionPosts, type Post } from '@/lib/news';
+import { editionPosts, type Post } from '@/lib/news';
 import { generateNewsBrief, type NewsBrief } from '@/lib/news-brief';
 import { currentNewsEdition, type NewsEdition } from '@/lib/news-schedule';
+import { oncePerEdition } from '@/lib/once-per-edition';
 
-/** What was loaded, and whether it's this edition's (or an older copy shown while a refresh fails) */
 export interface EditionResult<T> {
   edition: NewsEdition;
   data: T;
+  /** False for an older copy shown while a refresh fails, or if many feeds were missing */
   current: boolean;
 }
 
@@ -20,58 +20,48 @@ let lastPosts: Post[] | null = null;
 export async function loadNewsPosts(): Promise<EditionResult<Post[]>> {
   const edition = currentNewsEdition();
   try {
-    const posts = await getEditionPosts(edition.id);
+    const { posts, complete } = await editionPosts.get(edition.id);
     lastPosts = posts;
-    return { edition, data: posts, current: true };
+    return { edition, data: posts, current: complete };
   } catch (error) {
     console.warn('News feeds could not be read, showing the last posts loaded:', error);
     return { edition, data: lastPosts ?? [], current: false };
   }
 }
 
+/** Whether this edition's headlines are loaded, or being loaded for another visitor */
+export const hasNewsPosts = (): boolean => editionPosts.has(currentNewsEdition().id);
+
 class JevUnavailable extends Error {
-  constructor(readonly keywordBrief: NewsBrief) {
+  // Written out so the tests can load this file without a build
+  readonly keywordBrief: NewsBrief;
+
+  constructor(keywordBrief: NewsBrief) {
     super('Jev could not rank any headlines');
+    this.keywordBrief = keywordBrief;
   }
 }
 
-// Throws when Jev ranked nothing, so a keyword-sorted brief is never cached
+// Throws when Jev ranked nothing, so a keyword-sorted brief is never kept
 // for a whole edition while Jev is set up; the next visit tries again.
 // Built once per edition, so Jev credits are spent once per edition, not per view.
-const getEditionBrief = unstable_cache(
-  async (editionId: string): Promise<NewsBrief> => {
-    const brief = await generateNewsBrief(await getEditionPosts(editionId));
-    if (brief.rankedBy === 'keywords' && process.env.JEV_API_KEY) {
-      throw new JevUnavailable(brief);
-    }
-    return brief;
-  },
-  ['news-edition-brief'],
-  { revalidate: 6 * 60 * 60 },
-);
+const editionBrief = oncePerEdition('brief', async (editionId): Promise<NewsBrief> => {
+  const { posts } = await editionPosts.get(editionId);
+  const brief = await generateNewsBrief(posts);
+  if (brief.rankedBy === 'keywords' && process.env.JEV_API_KEY) {
+    throw new JevUnavailable(brief);
+  }
+  return brief;
+});
 
 // Shown while Jev or the feeds are failing
 let lastBrief: NewsBrief | null = null;
-
-// Next can bundle the page and API separately. Share in-flight loads across both in this process.
-const briefRuntime = globalThis as typeof globalThis & {
-  w3DevelopsInFlightNewsBriefs?: Map<string, Promise<NewsBrief>>;
-};
-const inFlightBriefs = briefRuntime.w3DevelopsInFlightNewsBriefs ??= new Map();
-
-function loadEditionBrief(editionId: string) {
-  const pending = inFlightBriefs.get(editionId);
-  if (pending) return pending;
-  const refresh = getEditionBrief(editionId).finally(() => inFlightBriefs.delete(editionId));
-  inFlightBriefs.set(editionId, refresh);
-  return refresh;
-}
 
 /** This edition's briefing, an older one while a refresh fails, or null if there's none at all */
 export async function loadNewsBrief(): Promise<EditionResult<NewsBrief | null>> {
   const edition = currentNewsEdition();
   try {
-    const brief = await loadEditionBrief(edition.id);
+    const brief = await editionBrief.get(edition.id);
     lastBrief = brief;
     return { edition, data: brief, current: true };
   } catch (error) {

@@ -7,7 +7,7 @@ import AiNewsSummary from '@/components/AiNewsSummary';
 import type { Metadata } from 'next';
 import { after } from 'next/server';
 import { pageMetadata } from '@/lib/site-pages';
-import { loadNewsBrief } from '@/lib/news-editions';
+import { hasNewsPosts, loadNewsBrief } from '@/lib/news-editions';
 
 // Rendered on each visit; the briefing is built once per news edition
 export const dynamic = 'force-dynamic';
@@ -17,6 +17,11 @@ export const metadata: Metadata = pageMetadata('/news/ai-community-brief');
 const BRIEF_RENDER_BUDGET_MS = 800;
 
 async function BriefContent() {
+    // Reading the feeds takes longer than this page may wait, and Cloud Run
+    // pauses work that is still going once the page is sent. So the browser
+    // asks for the brief, and its request stays open until the feeds are read.
+    if (!hasNewsPosts()) return <AiNewsSummary />;
+
     const pendingBrief = loadNewsBrief();
     const timer = new AbortController();
     // Some intermediaries buffer the HTML stream until the server finishes.
