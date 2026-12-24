@@ -11,6 +11,9 @@ changed for members, in plain words.
 
 ## Unreleased
 
+- Pick one of seven topics on Learn to find study groups, try a first meeting
+  activity, or start a group with your topic saved through sign-in.
+
 ## 2026-11-11
 
 ### Added
