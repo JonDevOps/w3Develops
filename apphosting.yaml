@@ -5,7 +5,9 @@ runConfig:
   # maxInstances: 100
   # concurrency: 80
   # cpu: 1
-  # memoryMiB: 512
+  # The default, 512, can run out when the news is refreshed on a server that
+  # has been up for a day.
+  memoryMiB: 1024
 
 # Environment variables set on a backend in the Firebase console take
 # priority over this file. Keep JEV_API_KEY in the console too, or remove it
