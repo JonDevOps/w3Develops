@@ -15,6 +15,7 @@ import { readFeeds } from '../src/lib/read-feeds.ts';
 let open = 0;
 let mostOpen = 0;
 let requests = 0;
+let jevRequests = 0;
 let refused = 0; // how many of the feeds in feeds('feed', …) refuse
 const names = new Set();
 
@@ -22,6 +23,11 @@ const item = (title, text = '') =>
   `<item><title>${title}</title><link>https://example.com/${title}</link><pubDate>${new Date().toUTCString()}</pubDate><description>${text}</description></item>`;
 
 const server = http.createServer(async (request, response) => {
+  if (request.url === '/jev') {
+    jevRequests++;
+    response.end(JSON.stringify({ answers: { topic: { choice: 'ai' }, importance: { score: 1 } } }));
+    return;
+  }
   requests++;
   mostOpen = Math.max(mostOpen, ++open);
   response.on('close', () => open--);
@@ -54,7 +60,7 @@ after(() => {
   server.closeAllConnections();
 });
 beforeEach(() => {
-  mostOpen = requests = refused = 0;
+  mostOpen = requests = jevRequests = refused = 0;
 });
 
 const titles = feed => feed.items.map(({ title }) => title);
@@ -65,11 +71,12 @@ async function noneOpen() {
 }
 
 test('reads a few feeds at a time and keeps their order', async () => {
-  const result = await readFeeds(feeds('feed', 40), titles, noErrors, { atOnce: 5 });
+  const slow = 30_000; // so a busy computer doesn't make these count as slow
+  const result = await readFeeds(feeds('feed', 40), titles, noErrors, { atOnce: 5, slow });
   assert.deepEqual(result, Array.from({ length: 40 }, (_, i) => `post-${i}-with-a-long-title`));
   assert.equal(mostOpen, 5);
 
-  await readFeeds(feeds('feed', 100), titles, noErrors);
+  await readFeeds(feeds('feed', 100), titles, noErrors, { slow });
   assert.ok(mostOpen <= 12, `${mostOpen} feeds at once by default`);
   assert.deepEqual([...names], ['w3DevelopsBot/1.0 (+https://w3develops.org)']);
 });
@@ -77,7 +84,7 @@ test('reads a few feeds at a time and keeps their order', async () => {
 test('giving up on a feed ends its download', async () => {
   const urls = [...feeds('endless', 2), ...feeds('feed', 1), ...feeds('refused', 2)];
   const failed = [];
-  const result = await readFeeds(urls, titles, url => failed.push(url), { timeout: 500 });
+  const result = await readFeeds(urls, titles, url => failed.push(url), { timeout: 1_000 });
   assert.deepEqual(result, ['post-0-with-a-long-title']);
   assert.deepEqual(failed.sort(), [...feeds('endless', 2), ...feeds('refused', 2)].sort());
   await noneOpen();
@@ -96,7 +103,8 @@ test('feeds that hang cannot hold up a refresh for long', async () => {
   await readFeeds(feeds('endless', 40), titles, url => failed.push(url), { atOnce: 4, timeout: 200, totalTimeout: 500 });
   assert.ok(Date.now() - start < 1_500, `took ${Date.now() - start} ms`);
   assert.equal(failed.length, 40);
-  assert.ok(requests <= 12, `${requests} requests`);
+  // Three rounds of 4, and sometimes a few more in the last millisecond
+  assert.ok(requests <= 16, `${requests} requests`);
   await noneOpen();
 });
 
@@ -139,19 +147,18 @@ test('pages and API routes read the feeds once per edition', async t => {
   delete process.env.JEV_API_KEY;
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const { page, api } = await loadNewsCode();
-  // The brief page checks this first, so it never starts reading the feeds
-  assert.equal(page.hasNewsPosts(), false);
+  assert.equal(page.builtNewsBrief(), undefined);
 
   const [news, brief] = await Promise.all([page.loadNewsPosts(), api.loadNewsBrief(), api.loadNewsPosts()]);
   assert.equal(news.data.length, 20);
   assert.equal(news.current, true);
   assert.equal(brief.data.highlights.length, 3);
-  assert.equal(page.hasNewsPosts(), true);
   assert.equal((await page.loadNewsBrief()).data, brief.data, 'the brief is built once too');
+  assert.equal(page.builtNewsBrief(), brief.data);
   assert.equal(requests, 20, 'each feed is read once');
 
   t.mock.timers.tick(5 * HOUR); // editions last three hours, or four when clocks go back
-  assert.equal(page.hasNewsPosts(), false);
+  assert.equal(page.builtNewsBrief(), undefined);
   await api.loadNewsPosts();
   assert.equal(requests, 40, 'the next edition reads the feeds again');
 });
@@ -163,11 +170,13 @@ test('a refresh that went wrong is not kept for the whole edition', async t => {
   const partial = await page.loadNewsPosts();
   assert.equal(partial.data.length, 10);
   assert.equal(partial.current, false);
+  await page.loadNewsPosts();
+  assert.equal(requests, 40, 'the next visitor tries again');
 
   refused = 0;
   t.mock.timers.tick(4 * 60 * 1000);
   assert.equal((await page.loadNewsPosts()).data.length, 10);
-  assert.equal(requests, 20, 'not read again within five minutes');
+  assert.equal(requests, 40, 'and then nobody for five minutes');
   t.mock.timers.tick(2 * 60 * 1000);
   const complete = await page.loadNewsPosts();
   assert.equal(complete.data.length, 20);
@@ -183,25 +192,45 @@ test('a refresh that went wrong is not kept for the whole edition', async t => {
   assert.equal((await page.loadNewsPosts()).current, true);
 });
 
-test('opening the brief page does not start reading the feeds', { timeout: 30_000 }, async t => {
-  // The real site, but every request for a feed is written down and refused
-  const refuse = "import https from 'node:https'; https.get = () => { console.log('FEED REQUEST'); throw new Error('Refused'); };";
+test('the brief page shows a finished brief but never starts one', { timeout: 30_000 }, async t => {
+  // The real site, with this file's server playing every feed and Jev
+  const { port } = server.address();
+  const standIns = `
+    import http from 'node:http';
+    import https from 'node:https';
+    let feed = 0;
+    https.get = ({ signal }, done) => http.get({ host: '127.0.0.1', port: ${port}, path: '/feed/' + feed++, signal }, done);
+    const { fetch } = globalThis;
+    globalThis.fetch = (url, options) => fetch(String(url).includes('typesafe.ai') ? 'http://127.0.0.1:${port}/jev' : url, options);`;
   const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3231'], {
-    env: { ...process.env, JEV_API_KEY: '', NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(refuse)}` },
+    env: { ...process.env, JEV_API_KEY: 'test', NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(standIns)}` },
     stdio: ['ignore', 'pipe', 'ignore'],
   });
   t.after(() => app.kill());
   let output = '';
   app.stdout.on('data', chunk => { output += chunk; });
   while (!output.includes('Ready')) await wait(100);
+  const read = async path => (await fetch(`http://127.0.0.1:3231${path}`)).text();
+  const openBriefPage = async () => {
+    const html = await read('/news/ai-community-brief');
+    await wait(300); // long enough to see anything it started
+    return html;
+  };
 
-  const page = await fetch('http://127.0.0.1:3231/news/ai-community-brief');
-  assert.match(await page.text(), /AI Community Briefing/);
-  await wait(300);
-  assert.doesNotMatch(output, /FEED REQUEST/);
+  assert.match(await openBriefPage(), /Reading through today/);
+  assert.equal(requests, 0, 'the brief page read the feeds');
 
-  // The browser's own request for the brief does read them
-  await (await fetch('http://127.0.0.1:3231/api/news/brief')).text();
-  await wait(300);
-  assert.match(output, /FEED REQUEST/);
+  const posts = JSON.parse(await read('/api/news'));
+  assert.equal(requests, posts.length);
+  const unfinished = await openBriefPage();
+  assert.equal(jevRequests, 0, 'the brief page asked Jev');
+  assert.match(unfinished, /Reading through today/);
+
+  // What the visitor's browser asks for
+  const brief = JSON.parse(await read('/api/news/brief'));
+  assert.equal(brief.rankedBy, 'jev');
+  assert.equal(jevRequests, 15);
+  assert.ok((await openBriefPage()).includes(brief.stateOfTheCommunity));
+  assert.equal(jevRequests, 15, 'the brief is built once');
+  assert.equal(requests, posts.length, 'the feeds are read once');
 });

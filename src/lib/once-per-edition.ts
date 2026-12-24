@@ -5,7 +5,8 @@
 
 interface Kept {
   editionId: string;
-  value: Promise<unknown>;
+  loading: Promise<unknown>;
+  loaded?: unknown;
   retryAt: number;
 }
 
@@ -19,32 +20,39 @@ const RETRY_MS = 5 * 60 * 1000;
 
 /**
  * Loads something the first time an edition needs it, and gives everyone else
- * the same copy, including visitors who arrive while it's loading. The next
- * visitor tries again if it failed, or after five minutes if `isComplete`
- * says something was missing.
+ * the same copy, including visitors who arrive while it's loading. If it
+ * failed, or `isComplete` says something is missing, the next visitor tries
+ * again. If it's still missing something then, that copy stays for five minutes.
  */
 export function oncePerEdition<T>(
   name: string,
   load: (editionId: string) => Promise<T>,
   isComplete: (value: T) => boolean = () => true,
 ) {
-  /** Whether it's loaded, or being loaded, for this edition */
-  const has = (editionId: string): boolean => {
-    const current = kept.get(name);
-    return current?.editionId === editionId && Date.now() < current.retryAt;
+  const current = (editionId: string): Kept | undefined => {
+    const entry = kept.get(name);
+    return entry?.editionId === editionId ? entry : undefined;
   };
 
   const get = (editionId: string): Promise<T> => {
-    if (has(editionId)) return kept.get(name)!.value as Promise<T>;
-    const value = load(editionId);
-    const entry: Kept = { editionId, value, retryAt: Infinity };
+    const existing = current(editionId);
+    if (existing && Date.now() < existing.retryAt) return existing.loading as Promise<T>;
+
+    const loading = load(editionId);
+    const entry: Kept = { editionId, loading, retryAt: Infinity };
     kept.set(name, entry);
-    value.then(
-      result => { if (!isComplete(result)) entry.retryAt = Date.now() + RETRY_MS; },
+    loading.then(
+      result => {
+        entry.loaded = result;
+        if (!isComplete(result)) entry.retryAt = existing ? Date.now() + RETRY_MS : 0;
+      },
       () => { entry.retryAt = 0; },
     );
-    return value;
+    return loading;
   };
 
-  return { get, has };
+  /** The edition's copy if it's loaded already; never starts loading it */
+  const ifLoaded = (editionId: string) => current(editionId)?.loaded as T | undefined;
+
+  return { get, ifLoaded };
 }

@@ -29,9 +29,6 @@ export async function loadNewsPosts(): Promise<EditionResult<Post[]>> {
   }
 }
 
-/** Whether this edition's headlines are loaded, or being loaded for another visitor */
-export const hasNewsPosts = (): boolean => editionPosts.has(currentNewsEdition().id);
-
 class JevUnavailable extends Error {
   // Written out so the tests can load this file without a build
   readonly keywordBrief: NewsBrief;
@@ -53,6 +50,9 @@ const editionBrief = oncePerEdition('brief', async (editionId): Promise<NewsBrie
   }
   return brief;
 });
+
+/** This edition's briefing if it's built already; never starts building it */
+export const builtNewsBrief = (): NewsBrief | undefined => editionBrief.ifLoaded(currentNewsEdition().id);
 
 // Shown while Jev or the feeds are failing
 let lastBrief: NewsBrief | null = null;
