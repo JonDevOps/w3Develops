@@ -126,6 +126,7 @@ export const otherFeeds = [
     'https://www.wired.com/feed/tag/ai/latest/rss',
     'https://www.techradar.com/rss',
     'https://www.theverge.com/rss/index.xml',
+    'https://feeds.npr.org/1019/rss.xml',
     'https://feeds.bbci.co.uk/news/technology/rss.xml',
     'https://moxie.foxnews.com/google-publisher/tech.xml',
     'https://www.sify.com/category/technology/feed/',
