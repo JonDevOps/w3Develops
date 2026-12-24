@@ -1,35 +1,15 @@
 import { Sparkles, ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { setTimeout as delay } from 'node:timers/promises';
-import { Suspense } from 'react';
 import { Button } from "@/components/ui/button";
 import AiNewsSummary from '@/components/AiNewsSummary';
 import type { Metadata } from 'next';
-import { after } from 'next/server';
 import { pageMetadata } from '@/lib/site-pages';
-import { loadNewsBrief } from '@/lib/news-editions';
+import { builtNewsBrief } from '@/lib/news-editions';
 
 // Rendered on each visit; the briefing is built once per news edition
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = pageMetadata('/news/ai-community-brief');
-
-const BRIEF_RENDER_BUDGET_MS = 800;
-
-async function BriefContent() {
-    const pendingBrief = loadNewsBrief();
-    const timer = new AbortController();
-    // Some intermediaries buffer the HTML stream until the server finishes.
-    const timeBudget = delay(BRIEF_RENDER_BUDGET_MS, undefined, { signal: timer.signal });
-    const result = await Promise.race([pendingBrief, timeBudget]).finally(() => timer.abort());
-    if (result === undefined) {
-        after(async () => {
-            await pendingBrief;
-        });
-        return <AiNewsSummary />;
-    }
-    return <AiNewsSummary initialBrief={result.data} />;
-}
 
 export default function AiCommunityBriefPage() {
     return (
@@ -58,13 +38,10 @@ export default function AiCommunityBriefPage() {
             </div>
 
             <div className="pt-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <Suspense fallback={
-                    <p role="status" className="py-8 text-center text-muted-foreground">
-                        Loading the latest headlines…
-                    </p>
-                }>
-                    <BriefContent />
-                </Suspense>
+                {/* If it isn't built yet, the visitor's browser asks for it. This page
+                    never starts that: Cloud Run pauses the server once a page is sent,
+                    and the feeds and Jev time out. */}
+                <AiNewsSummary initialBrief={builtNewsBrief()} />
             </div>
 
             <footer className="pt-12 text-center border-t border-muted">

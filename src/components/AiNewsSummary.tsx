@@ -9,19 +9,16 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { getErrorMessage } from '@/lib/utils';
 
 /**
- * The AI community briefing. Pass `initialBrief` when the server already
- * loaded it (null if it couldn't); left out, the briefing loads in the browser.
+ * The AI community briefing. Pass `initialBrief` if the server has it built
+ * already; left out, the briefing loads in the browser.
  */
-export default function AiNewsSummary({ initialBrief }: { initialBrief?: NewsBrief | null }) {
-  const fromServer = initialBrief !== undefined;
+export default function AiNewsSummary({ initialBrief }: { initialBrief?: NewsBrief }) {
   const [brief, setBrief] = useState<NewsBrief | null>(initialBrief ?? null);
-  const [isLoading, setIsLoading] = useState(!fromServer);
-  const [error, setError] = useState<string | null>(
-    fromServer && !initialBrief ? 'The briefing is unavailable right now. Please try again in a few minutes.' : null,
-  );
+  const [isLoading, setIsLoading] = useState(!initialBrief);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (fromServer) return;
+    if (initialBrief) return;
     const getBrief = async () => {
       try {
         const res = await fetch('/api/news/brief');
@@ -36,7 +33,7 @@ export default function AiNewsSummary({ initialBrief }: { initialBrief?: NewsBri
     };
 
     getBrief();
-  }, [fromServer]);
+  }, [initialBrief]);
 
   return (
     <Card className="border-2 border-primary/20 bg-primary/5 mb-8">
