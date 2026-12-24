@@ -1,4 +1,4 @@
-// Refreshing the news must not use up the live server's memory (512 MB). See
+// Refreshing the news must not use up the live server's memory. See
 // src/lib/read-feeds.ts and once-per-edition.ts. A local server plays the
 // feeds; only the last test needs a build.
 import assert from 'node:assert/strict';
