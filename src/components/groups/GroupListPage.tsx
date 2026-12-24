@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { collection, Query, orderBy, where, limit, query, Timestamp } from 'firebase/firestore';
 import { Users, Search, CalendarDays, PlusCircle, Github } from 'lucide-react';
 import { useCollection, useUser, useFirestore } from '@/firebase';
@@ -19,6 +20,64 @@ import FindGroupModal from './FindGroupModal';
 import GroupSchedule from './GroupSchedule';
 import StudyGroupAvailability from './StudyGroupAvailability';
 import ZonedText from '@/components/ZonedText';
+import {
+  STUDY_TOPICS, matchesStudyTopic, studyGroupsHref, studyTopicById, type StudyTopic,
+} from '@/lib/study-topics';
+
+function TopicFilter({ selected }: { selected?: StudyTopic }) {
+  const router = useRouter();
+  return (
+    <div className="space-y-4">
+      <label className="flex items-center gap-3 text-sm font-medium sm:hidden">
+        Topic
+        <select
+          className="h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-3"
+          value={selected?.id ?? ''}
+          onChange={event => {
+            const topic = studyTopicById(event.target.value);
+            router.push(studyGroupsHref(topic), { scroll: false });
+          }}
+        >
+          <option value="">All topics</option>
+          {STUDY_TOPICS.map(topic => (
+            <option key={topic.id} value={topic.id}>{topic.name}</option>
+          ))}
+        </select>
+      </label>
+      <nav aria-label="Filter study groups by topic" className="hidden flex-wrap gap-2 sm:flex">
+        {[undefined, ...STUDY_TOPICS].map(topic => (
+          <Button
+            key={topic?.id ?? 'all'}
+            asChild
+            size="sm"
+            variant={selected === topic ? 'default' : 'outline'}
+          >
+            <Link
+              href={studyGroupsHref(topic)}
+              scroll={false}
+              prefetch={false}
+              className="aria-[current=page]:underline underline-offset-4"
+              aria-current={selected === topic ? 'page' : undefined}
+            >
+              {topic?.name ?? 'All topics'}
+            </Link>
+          </Button>
+        ))}
+      </nav>
+      {selected && (
+        <div className="flex flex-wrap items-center justify-between gap-4 border-l-4 border-primary pl-4">
+          <div className="max-w-prose">
+            <h2 className="font-semibold">Try this at your first meeting</h2>
+            <p className="text-sm">{selected.activity}</p>
+          </div>
+          <Button asChild>
+            <Link href={studyGroupsHref(selected, 'create')}>Start a group</Link>
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function GroupCardSkeleton() {
   return (
@@ -78,15 +137,29 @@ function GroupCard({ kind, group, now }: { kind: GroupKind; group: Group; now: n
   );
 }
 
-/**
- * A list of study groups, group projects or book clubs. `initial` is the
- * server's copy (see src/lib/list-pages.ts), shown until the live lists load.
- */
-export default function GroupListPage({ kind, initial, initialNow }: {
+type ListProps = {
   kind: GroupKind;
   initial?: { newGroups: unknown[]; inProgress: unknown[] } | null;
   initialNow?: number;
-}) {
+};
+
+// Keep the public list in the cached HTML. Only the browser knows the filter.
+export default function GroupListPage(props: ListProps) {
+  if (props.kind !== 'studyGroup') return <GroupList {...props} />;
+  return (
+    <Suspense fallback={<GroupList {...props} />}>
+      <StudyGroupList {...props} />
+    </Suspense>
+  );
+}
+
+function StudyGroupList(props: ListProps) {
+  const topic = studyTopicById(useSearchParams().get('topic'));
+  return <GroupList {...props} selected={topic} />;
+}
+
+/** Show the server's copy until the live lists load. */
+function GroupList({ kind, initial, initialNow, selected }: ListProps & { selected?: StudyTopic }) {
   const config = GROUP_KINDS[kind];
   const firestore = useFirestore();
   const { user } = useUser();
@@ -107,21 +180,29 @@ export default function GroupListPage({ kind, initial, initialNow }: {
   const { data: inProgressGroups, isLoading: isLoadingInProgress } = useCollection<Group>(inProgressQuery, initial?.inProgress);
   const isLoading = (windowStart === null && !initial) || isLoadingNew || isLoadingInProgress;
 
-  const term = searchTerm.toLowerCase();
-  const matches = (g: Group) => !term || g.name_lowercase.includes(term) || g.topic.toLowerCase().includes(term);
+  const term = searchTerm.trim().toLowerCase();
+  const matches = (g: Group) => (!selected || matchesStudyTopic(g, selected))
+    && (!term || g.name.toLowerCase().includes(term) || g.topic.toLowerCase().includes(term));
   // "New" means not started yet: a group with a later start date stays new
   // past the usual two weeks, and one with an early start date moves on sooner
   const all = [...(newGroups ?? []), ...(inProgressGroups ?? [])]
-    .filter(group => kind !== 'studyGroup' || isPublicStudyGroup(group));
+    .filter(group => kind !== 'studyGroup' || isPublicStudyGroup(group))
+    .filter(matches);
   const loaded = !!newGroups || !!inProgressGroups;
   const sections = [
-    { title: 'New', groups: loaded ? all.filter(g => isNew(g)).filter(matches) : undefined, empty: `No new ${config.plural.toLowerCase()} at this time.` },
-    { title: 'In Progress', groups: loaded ? all.filter(g => !isNew(g)).filter(matches) : undefined, empty: `No in-progress ${config.plural.toLowerCase()} at this time.` },
+    { title: 'New', groups: loaded ? all.filter(g => isNew(g)) : undefined, empty: `No new ${config.plural.toLowerCase()} at this time.` },
+    { title: 'In Progress', groups: loaded ? all.filter(g => !isNew(g)) : undefined, empty: `No in-progress ${config.plural.toLowerCase()} at this time.` },
   ];
 
   return (
     <div className="p-4 md:p-10">
-      <FindGroupModal kind={kind} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <FindGroupModal
+        key={selected?.id}
+        kind={kind}
+        initialTopic={selected?.name}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
       <div className="space-y-8">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
@@ -129,21 +210,26 @@ export default function GroupListPage({ kind, initial, initialNow }: {
             <p className="text-muted-foreground">{config.tagline} Meeting times are shown in your timezone.</p>
           </div>
           {user && (
-            <div className="flex gap-2 shrink-0">
+            <div className="flex flex-wrap gap-2">
               <Button onClick={() => setIsModalOpen(true)}>
                 <PlusCircle className="w-4 h-4 mr-2" />
                 Join a {config.label}
               </Button>
-              <Button asChild variant="secondary">
-                <Link href={`${config.path}/create`}>Create a {config.label}</Link>
-              </Button>
+              {!selected && (
+                <Button asChild variant="secondary">
+                  <Link href={`${config.path}/create`}>Create a {config.label}</Link>
+                </Button>
+              )}
             </div>
           )}
         </div>
 
+        {kind === 'studyGroup' && <TopicFilter selected={selected} />}
+
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
+            aria-label={`Search by ${config.noun} name or topic`}
             placeholder={`Search by ${config.noun} name or topic...`}
             className="pl-10"
             value={searchTerm}
@@ -151,7 +237,12 @@ export default function GroupListPage({ kind, initial, initialNow }: {
           />
         </div>
 
-        {sections.map(section => (
+        {selected && loaded && !isLoading && all.length === 0 ? (
+          <p role="status">
+            {term ? 'No groups match both filters. Try clearing your search.'
+              : `No groups listed for “${selected.name}” yet. Start one or choose another topic.`}
+          </p>
+        ) : sections.map(section => (
           <section key={section.title} className="space-y-4">
             <h2 className="text-2xl font-semibold w-fit border-b-4 border-foreground">{section.title}</h2>
             {isLoading ? (

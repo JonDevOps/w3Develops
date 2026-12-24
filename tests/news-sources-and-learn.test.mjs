@@ -4,6 +4,33 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 import { rssFeeds } from '../src/lib/rss-feeds.ts';
+import {
+  STUDY_TOPICS, matchesStudyTopic, studyGroupsHref, studyTopicById,
+} from '../src/lib/study-topics.ts';
+
+test('study topics include existing groups without matching unrelated words', () => {
+  const samples = [
+    ['ai', 'Machine Learning', 'Rails'],
+    ['sales', 'Selling', 'Salesforce'],
+    ['marketing', 'SEO', 'Web Design'],
+    ['business', 'Startups', 'HTML'],
+    ['video-editing', 'DaVinci Resolve', 'Video Games'],
+    ['game-development', 'Godot', 'Community'],
+    ['web-development', 'JavaScript', 'Web3'],
+  ];
+  assert.deepEqual(STUDY_TOPICS.map(t => t.id).sort(), samples.map(([id]) => id).sort());
+  for (const [id, related, unrelated] of samples) {
+    const selected = studyTopicById(id);
+    const matches = (topic, name = '') => matchesStudyTopic({ name, topic }, selected);
+    assert.ok(matches(selected.name));
+    assert.ok(matches(related));
+    assert.ok(matches('Other', related.toLowerCase() + ' study group'));
+    assert.equal(matches(unrelated), false);
+    assert.equal(studyGroupsHref(selected, 'create'), '/studygroups/create?topic=' + id);
+  }
+  assert.equal(studyTopicById('unknown'), undefined);
+  assert.equal(studyGroupsHref(studyTopicById(null)), '/studygroups');
+});
 
 async function startApp(t, port) {
   const origin = `http://127.0.0.1:${port}`;
@@ -56,4 +83,14 @@ test('the OPML lists every news feed, and the Learn page has the new links', { t
     assert.ok(learn.includes(expected), `Learn page is missing ${expected}`);
   }
   assert.doesNotMatch(learn, /utm_source=chatgpt/);
+
+  // The public group list and topic links must survive static rendering.
+  const groups = await fetch(origin + '/studygroups');
+  assert.equal(groups.status, 200);
+  const html = await groups.text();
+  for (const topic of STUDY_TOPICS) {
+    const link = `href="/studygroups?topic=${topic.id}"`;
+    assert.ok(learn.includes(link), `Missing Learn link for ${topic.name}`);
+    assert.ok(html.includes(link), `Missing filter for ${topic.name}`);
+  }
 });

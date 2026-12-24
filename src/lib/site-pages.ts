@@ -49,7 +49,7 @@ export const SITE_PAGES = {
   },
   '/studygroups': {
     title: 'Study Groups',
-    description: 'Join a free remote tech study group to learn a language, framework or topic with developers worldwide, with regular check-ins to keep you on track.',
+    description: 'Find or start a free online study group for AI, sales, marketing, starting a business, video editing, game development, web development and more.',
     section: 'Learn and build together',
   },
   '/groupprojects': {
@@ -88,8 +88,8 @@ export const SITE_PAGES = {
     section: 'Learn and build together',
   },
   '/learn': {
-    title: 'Learn to Code',
-    description: 'Curated resources for programming fundamentals, web development from frontend to backend, and digital marketing.',
+    title: 'Learn with a study group',
+    description: 'Browse study group projects for AI, sales, marketing, business, video editing, games and the web, plus coding courses and reference guides.',
     section: 'Learn and build together',
   },
   '/feed': {
