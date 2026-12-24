@@ -13,6 +13,7 @@ import { readFeeds } from '../src/lib/read-feeds.ts';
 let open = 0;
 let mostOpen = 0;
 let requests = 0;
+const names = new Set();
 
 const item = (title, text = '') =>
   `<item><title>${title}</title><link>https://example.com/${title}</link><pubDate>${new Date().toUTCString()}</pubDate><description>${text}</description></item>`;
@@ -21,7 +22,10 @@ const server = http.createServer(async (request, response) => {
   requests++;
   mostOpen = Math.max(mostOpen, ++open);
   response.on('close', () => open--);
-  const [, kind, number] = request.url.split('/');
+  names.add(request.headers['user-agent']);
+  response.setHeader('Content-Type', 'application/rss+xml');
+  const [, kind, id] = request.url.split('/');
+  const number = Number(id);
   if (kind === 'refused') {
     response.writeHead(403).write('Go away'); // and never ends
   } else if (kind === 'slow') {
@@ -64,6 +68,7 @@ test('reads a few feeds at a time and keeps their order', async () => {
 
   await readFeeds(feeds('feed', 100), titles, noErrors);
   assert.ok(mostOpen <= 12, `${mostOpen} feeds at once by default`);
+  assert.deepEqual([...names], ['w3DevelopsBot/1.0 (+https://w3develops.org)']);
 });
 
 test('giving up on a feed ends its download', async () => {

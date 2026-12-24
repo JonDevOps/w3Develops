@@ -21,11 +21,19 @@ const FEED_TIMEOUT_MS = 6_000;
 // If many hang, the feeds that are left are skipped after this long
 const TOTAL_TIMEOUT_MS = 12_000;
 
+// The same name the roundups' reader gives (functions/src/news-post.ts). Some
+// publishers, like TechCrunch, refuse the parser's default name.
+const USER_AGENT = 'w3DevelopsBot/1.0 (+https://w3develops.org)';
+
 async function readFeed(url: string, timeout: number): Promise<ParsedFeed> {
   // When rss-parser gives up on a feed it only stops waiting: the download
   // goes on, and a refused request stays open. Aborting ends both.
   const request = new AbortController();
-  const parser = new Parser({ timeout, requestOptions: { signal: request.signal } });
+  const parser = new Parser({
+    timeout,
+    headers: { 'User-Agent': USER_AGENT },
+    requestOptions: { signal: request.signal },
+  });
   try {
     return await parser.parseURL(url);
   } finally {
