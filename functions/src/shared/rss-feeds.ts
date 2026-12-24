@@ -52,7 +52,7 @@ export const feedsByTopic = {
         'https://blog.python.org/feeds/posts/default?alt=rss',
         'https://nodejs.org/en/feed/blog.xml',
         'https://gamemaker.io/en/blog/rss',
-        'https://isocpp.org/blog/rss',
+        'https://www.sandordargo.com/feed.xml',
         'https://www.lua.org/news.rss',
         'https://www.theregister.com/headlines.atom',
         'https://feeds.arstechnica.com/arstechnica/technology-lab',
@@ -84,7 +84,7 @@ export const feedsByTopic = {
         'https://moz.com/feeds/blog.rss',
         'https://neilpatel.com/feed/',
         'https://ahrefs.com/blog/feed/',
-        'https://www.marketingweek.com/feed/',
+        'https://www.marketingdive.com/feeds/news/',
         'https://blog.hubspot.com/marketing/rss.xml',
         'https://martech.org/feed/',
         'https://www.socialmediaexaminer.com/feed/',
@@ -117,16 +117,16 @@ export const otherFeeds = [
     ...featuredFeeds,
 
     // Official w3Develops Feeds - The "Easy" ones with public RSS
+    // (Reddit ended its feeds in November 2026)
     'https://mastodon.social/@w3develops.rss',
     'https://medium.com/feed/w3develops',
-    'https://www.reddit.com/r/w3Develops/.rss',
     'https://bsky.app/profile/w3develops.bsky.social/rss',
 
     // General tech
     'https://www.wired.com/feed/tag/ai/latest/rss',
     'https://www.techradar.com/rss',
     'https://www.theverge.com/rss/index.xml',
-    'https://feeds.npr.org/1019/rss.xml',
+    'https://feeds.bbci.co.uk/news/technology/rss.xml',
     'https://moxie.foxnews.com/google-publisher/tech.xml',
     'https://www.sify.com/category/technology/feed/',
     'https://www.python.org/jobs/feed/rss/',
@@ -149,6 +149,8 @@ export const feedNames: Record<string, string> = {
     'https://www.wired.com/feed/tag/ai/latest/rss': 'Wired',
     'https://www.theregister.com/headlines.atom': 'The Register',
     'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19854910': 'CNBC',
+    'https://feeds.bbci.co.uk/news/technology/rss.xml': 'BBC News',
+    'https://www.marketingdive.com/feeds/news/': 'Marketing Dive',
     'https://blog.hubspot.com/marketing/rss.xml': 'HubSpot',
     'https://blog.hubspot.com/sales/rss.xml': 'HubSpot',
     'https://www.eff.org/rss/updates.xml': 'EFF',
