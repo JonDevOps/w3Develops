@@ -4,11 +4,11 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 
-async function startApp(t, port, discovery) {
+async function startApp(t, port, pilot, discovery) {
   const origin = `http://127.0.0.1:${port}`;
   const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', port], {
     stdio: 'inherit',
-    env: { ...process.env, DEVELOPER_API_ENABLED: String(discovery), DEVELOPER_API_DISCOVERY_ENABLED: String(discovery) },
+    env: { ...process.env, DEVELOPER_API_ENABLED: String(pilot), DEVELOPER_API_DISCOVERY_ENABLED: String(discovery) },
   });
   t.after(async () => {
     if (app.exitCode === null && app.signalCode === null) {
@@ -34,7 +34,7 @@ async function startApp(t, port, discovery) {
 // Issue #564: instructions a member can hand to their own AI agent
 test('agents.md is Markdown, its site links work, and the homepage links to it', { timeout: 30_000 }, async t => {
   // Production advertises the developer API (apphosting.yaml)
-  const origin = await startApp(t, 3227, true);
+  const origin = await startApp(t, 3227, true, true);
   const response = await fetch(origin + '/agents.md');
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^text\/markdown/);
@@ -42,9 +42,20 @@ test('agents.md is Markdown, its site links work, and the homepage links to it',
   assert.match(markdown, /^# Instructions for AI agents\n/);
   assert.match(markdown, /GET https:\/\/w3develops\.org\/\.well-known\/search\?q=\{keywords\}/);
   assert.match(markdown, /find_public_learning_resources/);
-  assert.match(markdown, /Never ask your person for their w3Develops password/);
+  assert.match(markdown, /\[Sign in\]\(https:\/\/w3develops\.org\/login\)/);
+  assert.match(markdown, /hand control back to them/);
+  assert.match(markdown, /Never ask for or use their password, verification codes, session cookies or access tokens/);
+  assert.match(markdown, /developer\/access\).*approval from a maintainer/);
   assert.match(markdown, /\[How access works\]\(https:\/\/w3develops\.org\/auth\.md\)/);
-  assert.match(markdown, /auth\.md\)\n\n## Please/);
+  const auth = await fetch(origin + '/auth.md');
+  assert.equal(auth.status, 200);
+  assert.match(auth.headers.get('content-type'), /^text\/markdown/);
+  for (const guide of [markdown, await auth.text()]) {
+    assert.match(guide, /`w3develops study-groups`/);
+    assert.match(guide, /\*\*Allow access\*\* or \*\*Decline\*\*/);
+    assert.match(guide, /read-only `directory:read`/);
+    assert.match(guide, /declines? or the request times out, stop/);
+  }
 
   // Every w3develops.org link in the file resolves on this build
   const links = [...new Set([...markdown.matchAll(/https:\/\/w3develops\.org(\/[^\s)`?]*)/g)].map(([, path]) => path))];
@@ -65,11 +76,14 @@ test('agents.md is Markdown, its site links work, and the homepage links to it',
   assert.ok(developers.includes('href="/agents.md"'), 'Developers page is missing the agent instructions link');
 });
 
-test('agents.md leaves out the developer API while it is switched off', { timeout: 30_000 }, async t => {
-  const origin = await startApp(t, 3228, false);
-  const response = await fetch(origin + '/agents.md');
-  assert.equal(response.status, 200);
-  const markdown = await response.text();
-  assert.doesNotMatch(markdown, /auth\.md/);
-  assert.match(markdown, /finish in their browser\.\n\n## Please/);
-});
+for (const [mode, port, pilot] of [['disabled', 3228, false], ['intake only', 3229, true]]) {
+  test(`sign-in guidance stays public and the CLI stays hidden (pilot ${mode})`, { timeout: 30_000 }, async t => {
+    const origin = await startApp(t, port, pilot, false);
+    const response = await fetch(origin + '/agents.md');
+    assert.equal(response.status, 200);
+    const markdown = await response.text();
+    assert.match(markdown, /hand control back to them/);
+    assert.doesNotMatch(markdown, /auth\.md|developer\/access|w3develops study-groups|directory:read/);
+    assert.equal((await fetch(origin + '/auth.md')).status, 404);
+  });
+}

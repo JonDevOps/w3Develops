@@ -82,7 +82,10 @@ export default function DeveloperAccess({ nonce }: { nonce: string | null }) {
       <Card>
         <CardHeader>
           <CardTitle>{nonce ? 'Authorize the w3Develops CLI' : 'Developer access'}</CardTitle>
-          <CardDescription>Developer access lets the CLI read approved public learning resources.</CardDescription>
+          <CardDescription>
+            The CLI can only read approved study-group summaries. It cannot join groups or change your account.
+            {nonce && ' If an agent started this request, it can see the summaries you allow the CLI to read. Decline any request you did not initiate.'}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {isUserLoading ? <p role="status">Checking your sign-in…</p> : !user ? (

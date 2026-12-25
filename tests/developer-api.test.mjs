@@ -166,7 +166,9 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
     const page = await fetch(origin + '/developer/access', { headers: { Cookie: cookie } });
     assert.equal(page.status, 200);
     assert.match(page.headers.get('Cache-Control'), /no-store/);
-    assert.match(await page.text(), /Authorize the w3Develops CLI/);
+    const consent = await page.text();
+    assert.match(consent, /Authorize the w3Develops CLI/);
+    assert.match(consent, /If an agent started this request, it can see the summaries/);
     return { cookie, nonce };
   }
   const start = params => browserStart(origin + '/oauth/authorize?' + params.query);
@@ -274,30 +276,44 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   assert.equal(canonicalExchange.status, 200);
   assert.equal((await query((await canonicalExchange.json()).access_token)).status, 200);
 
-  async function readCliDirectory(executable, args) {
+  async function readCliDirectory(executable, args, action = 'allow') {
     const cli = spawn(executable, args, { env: { ...env, DEVELOPER_API_NO_OPEN: 'true' } });
     t.after(() => { if (cli.exitCode === null) cli.kill(); });
-    const cliExit = once(cli, 'exit');
-    let cliUrl = '';
+    const cliExit = once(cli, 'close');
+    let cliStderr = '';
     let cliOutput = '';
     cli.stdout.on('data', chunk => { cliOutput += chunk; });
     const url = await new Promise((resolve, reject) => {
       cli.stderr.on('data', chunk => {
-        cliUrl += chunk;
-        const match = cliUrl.match(/\n(http:\/\/[^\n]+)\n/);
+        cliStderr += chunk;
+        const match = cliStderr.match(/\n(http:\/\/[^\n]+)\n/);
         if (match) resolve(match[1]);
       });
-      cliExit.then(() => reject(new Error(cliUrl)), reject);
+      cliExit.then(() => reject(new Error(cliStderr)), reject);
     });
     const cliInteraction = await browserStart(url);
-    const allowed = await memberAction({ action: 'allow', nonce: cliInteraction.nonce }, cliInteraction.cookie);
-    assert.equal(allowed.status, 200);
-    assert.equal((await fetch((await allowed.json()).redirect)).status, 200);
+    assert.equal(cliOutput, '', 'No directory output before consent');
+    const decision = await memberAction({ action, nonce: cliInteraction.nonce }, cliInteraction.cookie);
+    assert.equal(decision.status, 200);
+    const { redirect } = await decision.json();
+    if (action === 'deny') {
+      const params = new URL(redirect).searchParams;
+      assert.equal(params.get('error'), 'access_denied');
+      assert.equal(params.has('code'), false);
+      assert.equal((await fetch(redirect)).status, 400);
+      assert.equal((await cliExit)[0], 1);
+      assert.match(cliStderr, /Authorization declined or incomplete/);
+      assert.equal(cliOutput, '', 'No directory output after a refusal');
+      return;
+    }
+    assert.equal((await fetch(redirect)).status, 200);
     assert.equal((await cliExit)[0], 0);
     return JSON.parse(cliOutput).items;
   }
   const tokenRecords = database.collection('developerApiTokens').where('uid', '==', uid);
   const beforeCli = (await tokenRecords.get()).docs.map(doc => doc.id);
+  await readCliDirectory(installedCli, ['study-groups'], 'deny');
+  assert.deepEqual((await tokenRecords.get()).docs.map(doc => doc.id), beforeCli);
   assert.deepEqual(await readCliDirectory(installedCli, ['study-groups']), page.items);
   assert.deepEqual(await readCliDirectory(process.execPath, ['scripts/developer-cli.mjs']), page.items);
   assert.deepEqual((await tokenRecords.get()).docs.map(doc => doc.id), beforeCli);

@@ -1,7 +1,7 @@
 import { PUBLIC_MCP_PATH, PUBLIC_MCP_TOOL } from '@/lib/public-mcp-metadata';
 import { PUBLIC_SEARCH_DOC, PUBLIC_SEARCH_URL, SEARCH_QUERY_MAX } from '@/lib/public-search';
 import { SITE_NAME, SITE_URL } from '@/lib/site-pages';
-import { discoveryEnabled } from '@/lib/developer-api/config';
+import { consentPath, discoveryEnabled, scope } from '@/lib/developer-api/config';
 
 // Instructions a member can hand to their own AI agent (issue #564), linked
 // from the homepage. It only describes what already exists: public search,
@@ -27,14 +27,24 @@ You're helping someone use ${SITE_NAME} (${SITE_URL}), a free developer communit
 - **Call the public API:** \`GET ${SITE_URL}/api/v1/resources\`, described by [the OpenAPI file](${SITE_URL}/openapi.json)
 - **Read any public page.** [llms.txt](${SITE_URL}/llms.txt) lists the site's sections, and [home.md](${SITE_URL}/home.md) is the homepage in Markdown.
 
-## What your person does themselves
+## Help someone sign in
 
-- **Signing up, signing in, joining a group, posting and messaging.** There's no API for these, and agents can't create accounts. Send your person the link, such as ${SITE_URL}/signup or a group's page, and let them finish in their browser.
-${discoveryEnabled() ? `- **Reading the study-group directory through the API.** A member requests developer API access, a maintainer approves it, and then the ${SITE_NAME} CLI asks the member for consent in their browser. [How access works](${SITE_URL}/auth.md)\n` : ''}
-## Please
+If the person asks, open [Sign in](${SITE_URL}/login) or [Create an account](${SITE_URL}/signup) in their browser and hand control back to them. They complete registration, sign in and decide what to approve.
 
-- Never ask your person for their ${SITE_NAME} password, and don't sign in for them.
-- Search results and listings don't say whether a group or event has room. Check its page and let your person decide.
+A signed-in browser can change account settings and send messages. Never ask for or use their password, verification codes, session cookies or access tokens.
+${discoveryEnabled() ? `
+## Read the study-group directory with permission
+
+1. The member must [request developer access](${SITE_URL}${consentPath}) and get approval from a maintainer.
+2. If the approved member asks for a directory lookup, run \`w3develops study-groups\` with the official CLI on their computer. Pause while they sign in and choose **Allow access** or **Decline** in their browser.
+3. If they approve, use the returned JSON summaries for the requested lookup. The CLI gets read-only \`${scope}\` access. If they decline or the request times out, stop.
+
+[How access works](${SITE_URL}/auth.md)
+` : ''}
+## Account actions
+
+- To join a group, post or send a message, give the person the relevant page and let them complete the action.
+- Check the group's or event's page for current availability before suggesting it.
 - Follow the site's [content-use policy](${SITE_URL}/robots.txt) and the [Code of Conduct](${SITE_URL}/code-of-conduct).
 `;
 }
