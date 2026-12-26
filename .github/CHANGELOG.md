@@ -11,6 +11,8 @@ changed for members, in plain words.
 
 ## Unreleased
 
+- The agent guide now explains how approved members can ask a local agent
+  to look up study groups and approve or decline access in their browser.
 - Pick one of seven topics on Learn to find study groups, try a first meeting
   activity, or start a group with your topic saved through sign-in.
 

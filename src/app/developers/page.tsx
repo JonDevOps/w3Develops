@@ -70,8 +70,8 @@ export default function DevelopersPage() {
               to find public study groups, projects, and getting-started links.
             </li>
             <li>
-              Hand any agent the <a href="/agents.md" className={linkClass}>agent instructions</a>:
-              what it can do for a member here and what the member does themselves.
+              Share the <a href="/agents.md" className={linkClass}>agent instructions</a> so your
+              agent knows when to hand the browser back to you for sign-in.
             </li>
             <li>
               Clients using Agent-to-Agent (A2A) can start with the{' '}
@@ -86,8 +86,13 @@ export default function DevelopersPage() {
           <CardHeader>
             <CardTitle as="h2">Study-group directory pilot</CardTitle>
             <CardDescription>
-              Sign in as a w3Develops member to request access. After a maintainer approves your
-              request, the registered CLI asks for your consent in the browser before it can read the directory.
+              Sign in as a w3Develops member to request access. A maintainer reviews your request.
+              {showPilotDocs && (
+                <>
+                  {' '}Once approved, you or your local agent can run <code>w3develops study-groups</code>.
+                  You decide in your browser whether to let the CLI read the directory.
+                </>
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-x-5 gap-y-3">
