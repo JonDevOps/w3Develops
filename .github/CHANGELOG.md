@@ -11,6 +11,11 @@ changed for members, in plain words.
 
 ## Unreleased
 
+- The AI brief on News shows the date in your time zone. In the Americas it
+  used to show tomorrow's date in the evening.
+- News keeps its full list of headlines after every update. TechCrunch loads
+  again, feeds that had stopped working are gone, and BBC News, Marketing Dive
+  and Sandor Dargo's Blog are new.
 - The agent guide now explains how approved members can ask a local agent
   to look up study groups and approve or decline access in their browser.
 - Pick one of seven topics on Learn to find study groups, try a first meeting

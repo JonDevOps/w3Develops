@@ -23,7 +23,6 @@ export interface BriefStory {
 }
 
 export interface NewsBrief {
-  date: string;
   summary: string;
   highlights: BriefStory[];
   stateOfTheCommunity: string;
@@ -269,13 +268,6 @@ export async function generateNewsBrief(
   }
 
   return {
-    date: new Date().toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      timeZone: 'UTC',
-    }),
     summary,
     highlights,
     stateOfTheCommunity,

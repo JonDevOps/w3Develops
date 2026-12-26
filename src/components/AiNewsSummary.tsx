@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import type { NewsBrief } from '@/lib/news-brief';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import ZonedText from '@/components/ZonedText';
+import { formatDay } from '@/lib/timezones';
 import { getErrorMessage } from '@/lib/utils';
 
 /**
@@ -43,11 +45,14 @@ export default function AiNewsSummary({ initialBrief }: { initialBrief?: NewsBri
           AI Community Briefing
         </CardTitle>
         <CardDescription>
-          {brief
-            ? `${brief.date} · Headlines ${brief.rankedBy === 'jev'
-                ? 'sorted and ranked by Jev'
-                : 'sorted by keyword'}`
-            : 'A digest of tech news for the w3Develops community.'}
+          {brief ? (
+            <>
+              <ZonedText render={tz => formatDay(new Date(brief.generatedAt), tz)} />
+              {brief.rankedBy === 'jev' ? ' · Headlines sorted and ranked by Jev' : ' · Headlines sorted by keyword'}
+            </>
+          ) : (
+            'A digest of tech news for the w3Develops community.'
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>

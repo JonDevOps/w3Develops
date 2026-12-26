@@ -80,6 +80,11 @@ export function todayIn(timeZone: string): string {
   return dateIn(new Date(), timeZone);
 }
 
+/** The day `date` falls on in `timeZone`, as "Friday, December 25, 2026" */
+export function formatDay(date: Date, timeZone: string): string {
+  return date.toLocaleDateString('en-US', { dateStyle: 'full', timeZone });
+}
+
 export function formatDateTime(date: Date, timeZone = browserTimeZone(), withZone = true): string {
   return date.toLocaleString('en-US', {
     timeZone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
