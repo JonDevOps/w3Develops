@@ -11,6 +11,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { readFeeds } from '../src/lib/read-feeds.ts';
+import { formatDay } from '../src/lib/timezones.ts';
 
 let open = 0;
 let mostOpen = 0;
@@ -192,6 +193,12 @@ test('a refresh that went wrong is not kept for the whole edition', async t => {
   assert.equal((await page.loadNewsPosts()).current, true);
 });
 
+test('the brief is dated with the day it is where the visitor lives', () => {
+  const written = new Date('2026-12-26T02:30:00Z');
+  assert.equal(formatDay(written, 'America/Los_Angeles'), 'Friday, December 25, 2026');
+  assert.equal(formatDay(written, 'Asia/Tokyo'), 'Saturday, December 26, 2026');
+});
+
 test('the brief page shows a finished brief but never starts one', { timeout: 30_000 }, async t => {
   // The real site, with this file's server playing every feed and Jev
   const { port } = server.address();
@@ -230,7 +237,10 @@ test('the brief page shows a finished brief but never starts one', { timeout: 30
   const brief = JSON.parse(await read('/api/news/brief'));
   assert.equal(brief.rankedBy, 'jev');
   assert.equal(jevRequests, 15);
-  assert.ok((await openBriefPage()).includes(brief.stateOfTheCommunity));
+  const finished = await openBriefPage();
+  assert.ok(finished.includes(brief.stateOfTheCommunity));
+  // The day in UTC; the visitor's browser turns it into their own (ZonedText)
+  assert.ok(finished.includes(formatDay(new Date(brief.generatedAt), 'UTC')));
   assert.equal(jevRequests, 15, 'the brief is built once');
   assert.equal(requests, posts.length, 'the feeds are read once');
 });
