@@ -51,6 +51,8 @@ test('agents.md is Markdown, its site links work, and the homepage links to it',
   assert.equal(auth.status, 200);
   assert.match(auth.headers.get('content-type'), /^text\/markdown/);
   for (const guide of [markdown, await auth.text()]) {
+    assert.ok(guide.includes('https://w3develops.org/developers#cli'));
+    assert.ok(guide.includes('`node packages/cli/w3develops.mjs study-groups`'));
     assert.match(guide, /`w3develops study-groups`/);
     assert.match(guide, /\*\*Allow access\*\* or \*\*Decline\*\*/);
     assert.match(guide, /read-only `directory:read`/);
@@ -73,17 +75,19 @@ test('agents.md is Markdown, its site links work, and the homepage links to it',
   assert.ok(home.includes('href="/agents.md"'), 'Homepage is missing the agent instructions link');
   assert.ok(home.includes('Using an AI agent?'));
   const developers = await (await fetch(origin + '/developers')).text();
+  assert.ok(developers.includes('id="cli"'), 'CLI setup link is missing its destination');
   assert.ok(developers.includes('href="/agents.md"'), 'Developers page is missing the agent instructions link');
 });
 
 for (const [mode, port, pilot] of [['disabled', 3228, false], ['intake only', 3229, true]]) {
-  test(`sign-in guidance stays public and the CLI stays hidden (pilot ${mode})`, { timeout: 30_000 }, async t => {
+  test(`public CLI setup stays available and directory access stays hidden (pilot ${mode})`, { timeout: 30_000 }, async t => {
     const origin = await startApp(t, port, pilot, false);
     const response = await fetch(origin + '/agents.md');
     assert.equal(response.status, 200);
     const markdown = await response.text();
     assert.match(markdown, /hand control back to them/);
-    assert.doesNotMatch(markdown, /auth\.md|developer\/access|w3develops study-groups|directory:read/);
+    assert.ok(markdown.includes('https://w3develops.org/developers#cli'));
+    assert.doesNotMatch(markdown, /auth\.md|developer\/access|w3develops(?:\.mjs)? study-groups|directory:read/);
     assert.equal((await fetch(origin + '/auth.md')).status, 404);
   });
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -77,6 +77,14 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   assert.deepEqual(archive.files.map(file => file.path).sort(), [
     'CHANGELOG.md', 'LICENSE', 'README.md', 'client.mjs', 'package.json', 'w3develops.mjs',
   ]);
+  // Exercise the portal's direct Node commands away from the site's node_modules.
+  const source = join(cliTemp, 'packages', 'cli');
+  await mkdir(source, { recursive: true });
+  for (const { path } of archive.files) {
+    await copyFile(join('packages', 'cli', path), join(source, path));
+  }
+  const sourceCli = join(source, 'w3develops.mjs');
+  assert.equal((await exec(process.execPath, [sourceCli, '--version'], { env })).stdout.trim(), archive.version);
   const prefix = join(cliTemp, 'install');
   await exec('npm', ['install', '--prefix', prefix, '--offline', '--ignore-scripts', '--no-audit', '--no-fund',
     '--no-package-lock', join(cliTemp, archive.filename)]);
@@ -87,6 +95,8 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   assert.match(markdownSearch.stdout, /https:\/\/w3develops\.org\/docs\/guides\/study-groups/);
   const jsonSearch = await exec(installedCli, ['search', 'JavaScript study groups', '--json'], { env });
   assert.deepEqual(JSON.parse(jsonSearch.stdout), { markdown: markdownSearch.stdout });
+  const sourceSearch = await exec(process.execPath, [sourceCli, 'search', 'JavaScript study groups', '--json'], { env });
+  assert.deepEqual(JSON.parse(sourceSearch.stdout), JSON.parse(jsonSearch.stdout));
   await assert.rejects(exec(installedCli, ['search'], { env }), {
     code: 1,
     stderr: /Enter search keywords between 1 and 160 characters/,
@@ -313,8 +323,10 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   const tokenRecords = database.collection('developerApiTokens').where('uid', '==', uid);
   const beforeCli = (await tokenRecords.get()).docs.map(doc => doc.id);
   await readCliDirectory(installedCli, ['study-groups'], 'deny');
+  await readCliDirectory(process.execPath, [sourceCli, 'study-groups'], 'deny');
   assert.deepEqual((await tokenRecords.get()).docs.map(doc => doc.id), beforeCli);
   assert.deepEqual(await readCliDirectory(installedCli, ['study-groups']), page.items);
+  assert.deepEqual(await readCliDirectory(process.execPath, [sourceCli, 'study-groups']), page.items);
   assert.deepEqual(await readCliDirectory(process.execPath, ['scripts/developer-cli.mjs']), page.items);
   assert.deepEqual((await tokenRecords.get()).docs.map(doc => doc.id), beforeCli);
 

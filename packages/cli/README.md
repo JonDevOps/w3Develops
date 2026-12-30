@@ -2,7 +2,21 @@
 
 Use Node.js 24 or later to search the public learning resources or read the approved study-group directory.
 
-## Install from a local tarball
+## Run directly from source
+
+With Git and Node.js 24 or later, you can try a public search without installing dependencies. Skip the first three lines if you already have the repository open at its root.
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/w3develops/w3Develops.git w3develops-cli
+cd w3develops-cli
+git sparse-checkout set packages/cli
+node packages/cli/w3develops.mjs --version
+node packages/cli/w3develops.mjs search "JavaScript study groups" --json
+```
+
+The JSON result contains a `markdown` field with links and descriptions. In the examples below, you can replace `w3develops` with `node packages/cli/w3develops.mjs` and stay in this directory.
+
+## Optional global install from a local tarball
 
 From the root of this repository, pack and install the current CLI:
 
@@ -29,6 +43,6 @@ w3develops study-groups
 
 Sign in and request access on the [Developer Access page](https://w3develops.org/developer/access). After a maintainer approves you, run the command and select **Allow access** in your browser on the same computer. Open the URL shown in the terminal if the browser doesn’t open automatically.
 
-The CLI waits five minutes for the browser to return. If it times out during sign-in, rerun the command and use the new consent page.
+The CLI waits five minutes for the browser to return. If a local agent starts a lookup for you, sign in yourself and choose **Allow access** or **Decline**. The agent can see the returned summaries. If you decline or the request times out, the agent should stop. You can start a new lookup when you are ready.
 
 The command requests the read-only `directory:read` scope and prints a page of approved study-group summaries as JSON. The CLI keeps the short-lived token in memory during the request and sends it to the revocation endpoint when finished. To end your pilot approval, select **Revoke access** on the Developer Access page. [Authorization guide](https://w3develops.org/auth.md)
