@@ -25,6 +25,7 @@ You're helping someone use ${SITE_NAME} (${SITE_URL}), a free developer communit
 - **Connect over MCP:** add \`${SITE_URL}${PUBLIC_MCP_PATH}\` as a Streamable HTTP server and call the read-only \`${PUBLIC_MCP_TOOL}\` tool. [Server card](${SITE_URL}${PUBLIC_MCP_PATH}/server-card)
 - **Use the Agent Skill:** [find-w3develops-learning](${SKILL_URL})
 - **Call the public API:** \`GET ${SITE_URL}/api/v1/resources\`, described by [the OpenAPI file](${SITE_URL}/openapi.json)
+- **Search from a terminal:** [CLI setup](${SITE_URL}/developers#cli) shows how to run a public search with Node.js 24 or later. Ask before downloading or installing software on the person's computer.
 - **Read any public page.** [llms.txt](${SITE_URL}/llms.txt) lists the site's sections, and [home.md](${SITE_URL}/home.md) is the homepage in Markdown.
 
 ## Help someone sign in
@@ -36,7 +37,7 @@ ${discoveryEnabled() ? `
 ## Read the study-group directory with permission
 
 1. The member must [request developer access](${SITE_URL}${consentPath}) and get approval from a maintainer.
-2. If the approved member asks for a directory lookup, run \`w3develops study-groups\` with the official CLI on their computer. Pause while they sign in and choose **Allow access** or **Decline** in their browser.
+2. If the approved member asks for a directory lookup, run \`w3develops study-groups\` with the installed CLI or \`node packages/cli/w3develops.mjs study-groups\` from the official repository root on their computer. Pause while they sign in and choose **Allow access** or **Decline** in their browser.
 3. If they approve, use the returned JSON summaries for the requested lookup. The CLI gets read-only \`${scope}\` access. If they decline or the request times out, stop.
 
 [How access works](${SITE_URL}/auth.md)

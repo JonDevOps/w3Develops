@@ -11,6 +11,8 @@ changed for members, in plain words.
 
 ## Unreleased
 
+- The Developers page shows how to run a public search from the CLI without
+  installing any packages. Both agent guides link to the setup steps.
 - The AI brief on News shows the date in your time zone. In the Americas it
   used to show tomorrow's date in the evening.
 - News keeps its full list of headlines after every update. TechCrunch loads

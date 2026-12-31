@@ -6,12 +6,22 @@ import { consentPath, discoveryEnabled, pilotEnabled } from '@/lib/developer-api
 import { PUBLIC_MCP_PATH, PUBLIC_MCP_TOOL } from '@/lib/public-mcp-metadata';
 import { RESOURCE_DIRECTORY_PATH } from '@/lib/public-resource-directory';
 import { pageMetadata, SITE_URL } from '@/lib/site-pages';
+import CliCommands from './CliCommands';
 
 export const metadata: Metadata = pageMetadata('/developers');
 export const dynamic = 'force-dynamic';
 
 const mcpEndpoint = SITE_URL + PUBLIC_MCP_PATH;
-const linkClass = 'text-primary underline underline-offset-4';
+const linkClass = 'text-foreground underline decoration-primary underline-offset-4 hover:decoration-current';
+const cliSetup = [
+  'git clone --depth 1 --filter=blob:none --sparse https://github.com/w3develops/w3Develops.git w3develops-cli',
+  'cd w3develops-cli',
+  'git sparse-checkout set packages/cli',
+].join('\n');
+const cliSearch = [
+  'node packages/cli/w3develops.mjs --version',
+  'node packages/cli/w3develops.mjs search "JavaScript study groups" --json',
+].join('\n');
 
 export default function DevelopersPage() {
   const showPilot = pilotEnabled();
@@ -44,6 +54,26 @@ export default function DevelopersPage() {
             <a href="/.well-known/api-catalog" className={linkClass}>API catalog</a>
             <Link href="/docs/guides/public-search" className={linkClass}>Search guide</Link>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card id="cli" className="scroll-mt-24 min-w-0">
+        <CardHeader>
+          <CardTitle as="h2">Run the w3Develops CLI</CardTitle>
+          <CardDescription>
+            Use Git and Node.js 24 or later to search public resources from your terminal.
+            No account or npm install is required.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <CliCommands title="Get the source" label="Copy setup" commands={cliSetup} />
+          <CliCommands title="Run a search" label="Copy search" commands={cliSearch} />
+          <p className="text-sm">
+            The search returns links and descriptions in the <code>markdown</code> field.{' '}
+            <a href="https://github.com/w3develops/w3Develops/tree/main/packages/cli" className={linkClass}>
+              CLI source and optional installation
+            </a>
+          </p>
         </CardContent>
       </Card>
 
@@ -89,7 +119,9 @@ export default function DevelopersPage() {
               Sign in as a w3Develops member to request access. A maintainer reviews your request.
               {showPilotDocs && (
                 <>
-                  {' '}Once approved, you or your local agent can run <code>w3develops study-groups</code>.
+                  {' '}Once approved, you or your local agent can run{' '}
+                  <code className="break-words">node packages/cli/w3develops.mjs study-groups</code> from
+                  the <a href="#cli" className={linkClass}>checkout above</a> or <code>w3develops study-groups</code> with the installed CLI.
                   You decide in your browser whether to let the CLI read the directory.
                 </>
               )}

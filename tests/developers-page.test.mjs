@@ -38,6 +38,11 @@ async function startApp(t, port, pilot, discovery) {
 test('the Developers page links to usable public tools when the pilot is off', { timeout: 30_000 }, async t => {
   const { origin, html } = await startApp(t, 3219, false, false);
   assert.match(html, /<h1[^>]*>Developers<\/h1>/);
+  assert.ok(html.includes('id="cli"'));
+  assert.ok(html.includes('Copy setup') && html.includes('Copy search'));
+  assert.ok(html.includes('https://github.com/w3develops/w3Develops.git w3develops-cli'));
+  assert.ok(html.includes('git sparse-checkout set packages/cli'));
+  assert.ok(html.includes('node packages/cli/w3develops.mjs search &quot;JavaScript study groups&quot; --json'));
   for (const route of [
     '/api/v1/resources',
     '/.well-known/search?q=study%20groups',
@@ -58,7 +63,7 @@ test('the Developers page links to usable public tools when the pilot is off', {
   }
   assert.match(html, /https:\/\/w3develops\.org\/mcp/);
   assert.doesNotMatch(html, /href="\/mcp"/);
-  assert.doesNotMatch(html, /href="\/developer\/access"|href="\/auth\.md"|w3develops study-groups/);
+  assert.doesNotMatch(html, /href="\/developer\/access"|href="\/auth\.md"|w3develops(?:\.mjs)? study-groups/);
 
   const contributorDocs = await fetch(origin + '/docs/contributing/overview');
   assert.equal(contributorDocs.status, 200);
@@ -69,12 +74,13 @@ test('the Developers page reflects the pilot and discovery runtime flags', { tim
   await t.test('intake only', async t => {
     const { html } = await startApp(t, 3220, true, false);
     assert.match(html, /href="\/developer\/access"/);
-    assert.doesNotMatch(html, /href="\/auth\.md"|href="\/api\/developer\/v1\/openapi\.json"|w3develops study-groups/);
+    assert.doesNotMatch(html, /href="\/auth\.md"|href="\/api\/developer\/v1\/openapi\.json"|w3develops(?:\.mjs)? study-groups/);
   });
 
   await t.test('intake and discovery', async t => {
     const { origin, html } = await startApp(t, 3221, true, true);
     assert.match(html, /<code>w3develops study-groups<\/code>/);
+    assert.ok(html.includes('node packages/cli/w3develops.mjs study-groups'));
     for (const route of ['/developer/access', '/auth.md', '/api/developer/v1/openapi.json']) {
       assert.ok(html.includes(`href="${route}"`), `Missing portal link to ${route}`);
       const response = await fetch(origin + route);
